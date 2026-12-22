@@ -31,10 +31,13 @@
 <body>
 <canvas class="snow" id="snow"></canvas>
 <header>
-  <h1>🎄 Dilek Ağacı</h1>
+  <h1 id="t-title">🎄 Dilek Ağacı</h1>
   <div id="countdown"></div>
-  <p>2027'den ne bekliyorsun? Kağıda yaz, ağaca as. Ağacı parmağınla çevir!</p>
+  <div id="counter" style="opacity:.85;margin-top:2px"></div>
+  <p id="t-sub">2027'den ne bekliyorsun? Kağıda yaz, ağaca as. Ağacı parmağınla çevir!</p>
+  <select id="lang" style="font:inherit;border-radius:10px;border:0;padding:8px 12px;color:#111"></select>
 </header>
+<button id="musicBtn" title="Jingle Bells" style="position:fixed;right:14px;bottom:14px;z-index:9;width:52px;height:52px;border-radius:50%;font-size:22px;padding:0">🔔</button>
 
 <div id="tree"><div id="hint">↔️ Sürükle: ağaç döner • Ağaca dokun: dileğin oraya asılsın</div></div>
 
@@ -42,15 +45,18 @@
   <input id="username" maxlength="30" placeholder="Rumuzun (isteğe bağlı — boş = Anonim)">
   <textarea id="wish" maxlength="280" rows="3" placeholder="Dileğin (en fazla 280 karakter)" required></textarea>
   <button type="submit">🎀 Ağaca As</button>
-  <div id="shareRow" style="display:none;gap:8px">
+  <div id="shareRow" style="display:none;gap:8px;flex-wrap:wrap">
     <button type="button" id="shareX">X'te paylaş</button>
+    <button type="button" id="shareThreads">Threads'te paylaş</button>
     <button type="button" id="shareCard">Görsel kartı paylaş</button>
   </div>
+  <div id="formMsg" style="min-height:18px;color:#fde68a"></div>
 </form>
 
 <div id="list"></div>
 
 <script src="config.js"></script>
+<script src="i18n.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script>
 const cfg = window.DILEK_CONFIG || {};
@@ -101,6 +107,26 @@ for (let i = 0; i < 46; i++) {
     new THREE.MeshStandardMaterial({color: ornCols[i % 4], roughness:.25, metalness:.55}));
   s.position.set(Math.cos(a)*r, y, Math.sin(a)*r); treeGroup.add(s);
 }
+// Yanıp sönen ışık zinciri (sarmal) + sıcak iç ışık
+const twinkles = [];
+const lightCols = [0xffd93b, 0xff6b6b, 0x7dd3fc, 0xfda4af, 0xbef264];
+for (let i = 0; i < 110; i++) {
+  const t = i / 110, y = 1.0 + t * 4.9, a = t * Math.PI * 10;
+  const rMax = 3.25 * (1 - (y - .6) / 6.4) * 1.0;
+  const m = new THREE.MeshStandardMaterial({color: lightCols[i % 5], emissive: lightCols[i % 5], emissiveIntensity: 1.6});
+  const s = new THREE.Mesh(new THREE.SphereGeometry(.055, 10, 10), m);
+  s.position.set(Math.cos(a)*rMax, y, Math.sin(a)*rMax);
+  s.userData.phase = Math.random() * Math.PI * 2;
+  twinkles.push(s); treeGroup.add(s);
+}
+const glow = new THREE.PointLight(0xffc46b, 1.15, 12); glow.position.set(0, 3.2, 0); treeGroup.add(glow);
+// Hediye paketleri
+[[1.9, .9, .5, 0xef4444], [-2.1, .4, .9, 0x3b82f6], [.6, 2.2, .4, 0xa855f7], [-.8, -2.3, .3, 0x22c55e]].forEach(([x, z, s, c]) => {
+  const box = new THREE.Mesh(new THREE.BoxGeometry(s, s*.72, s), new THREE.MeshStandardMaterial({color:c, roughness:.5}));
+  box.position.set(x, s*.36 + .02, z); box.rotation.y = Math.random(); treeGroup.add(box);
+  const rib = new THREE.Mesh(new THREE.BoxGeometry(s*1.02, s*.74, s*.22), new THREE.MeshStandardMaterial({color:0xf5c542, roughness:.35, metalness:.5}));
+  rib.position.copy(box.position); rib.rotation.y = box.rotation.y; treeGroup.add(rib);
+});
 // Kağıt notlar (sprite)
 function noteSprite(text) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 176;
@@ -141,25 +167,68 @@ holder.addEventListener('pointerup', e => {
 (function animate(){ requestAnimationFrame(animate);
   if (!dragging) { treeGroup.rotation.y += vel; vel = .0035 + (vel - .0035) * .95; }
   star.rotation.y += .02;
+  const tt = performance.now() / 1000;
+  twinkles.forEach(s => { s.material.emissiveIntensity = 1.1 + Math.sin(tt * 2.6 + s.userData.phase) * .9; });
+  glow.intensity = 1.05 + Math.sin(tt * 1.7) * .18;
   renderer.render(scene, camera); })();
+
+/* ---------- Dil (11 dil, her dilin kendi ağacı/listesi/sayacı) ---------- */
+let LANG = localStorage.getItem('dilek_lang') || 'tr';
+const langSel = document.getElementById('lang');
+Object.entries(window.I18N).forEach(([code, t]) => {
+  const o = document.createElement('option'); o.value = code; o.textContent = t.name; langSel.appendChild(o);
+});
+langSel.value = LANG;
+const T = () => window.I18N[LANG] || window.I18N.tr;
+function applyLang() {
+  const t = T();
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('t-title').textContent = t.title;
+  document.getElementById('t-sub').textContent = t.sub;
+  document.getElementById('hint').textContent = t.hint;
+  document.getElementById('username').placeholder = t.user;
+  document.getElementById('wish').placeholder = t.wish;
+  document.querySelector('#form button[type=submit]').textContent = t.hang;
+  document.getElementById('shareX').textContent = t.shareX;
+  document.getElementById('shareThreads').textContent = t.shareThreads;
+  document.getElementById('shareCard').textContent = t.shareCard;
+}
+langSel.addEventListener('change', () => { LANG = langSel.value; localStorage.setItem('dilek_lang', LANG); applyLang(); load(); });
 
 /* ---------- Veri ---------- */
 let localWishes = [];
 async function load() {
-  let wishes = localWishes;
-  if (hasDb) { try { wishes = await api('wishes?select=*&order=created_at.desc&limit=200'); } catch(e){} }
+  let wishes = localWishes.filter(w => (w.language || 'tr') === LANG);
+  if (hasDb) { try { wishes = await api('wishes?select=*&language=eq.' + LANG + '&order=created_at.desc&limit=200'); } catch(e){} }
   while (notesGroup.children.length) notesGroup.remove(notesGroup.children[0]);
   wishes.slice(0, 60).forEach(placeNote);
+  document.getElementById('counter').textContent = T().count(wishes.length);
   document.getElementById('list').innerHTML = wishes.map(w =>
-    `<div class="wish"><b>${(w.username || 'Anonim')}</b><br>${w.wish_text}</div>`).join('');
+    `<div class="wish"><b>${(w.username || T().anon)}</b><br>${w.wish_text}</div>`).join('');
 }
 let lastWish = null;
 document.getElementById('form').addEventListener('submit', async e => {
   e.preventDefault();
-  const w = {username: document.getElementById('username').value.trim() || null,
+  const msg = document.getElementById('formMsg'); msg.textContent = '';
+  const uname = document.getElementById('username').value.trim();
+  const w = {username: uname || null,
              wish_text: document.getElementById('wish').value.trim(),
-             position_x: hangPos.x, position_y: hangPos.y, ribbon_color: 'red', language: 'tr'};
+             position_x: hangPos.x, position_y: hangPos.y, ribbon_color: 'red', language: LANG};
   if (!w.wish_text) return;
+  // Rumuz bu dilde tek olsun: doluysa sıradaki boş varyantı öner
+  if (uname && hasDb) {
+    try {
+      const taken = await api('wishes?select=username&language=eq.' + LANG + '&username=eq.' + encodeURIComponent(uname));
+      if (taken.length) {
+        let n = 1, cand = uname + '1';
+        while ((await api('wishes?select=username&language=eq.' + LANG + '&username=eq.' + encodeURIComponent(cand))).length) { n++; cand = uname + n; }
+        msg.textContent = T().taken(cand);
+        document.getElementById('username').value = cand;
+        return;
+      }
+    } catch(err){}
+  }
   if (hasDb) { try { await api('wishes', {method:'POST', body: JSON.stringify(w)}); } catch(err){ localWishes.unshift(w); } }
   else localWishes.unshift(w);
   lastWish = w; document.getElementById('shareRow').style.display = 'flex';
@@ -167,8 +236,11 @@ document.getElementById('form').addEventListener('submit', async e => {
 });
 document.getElementById('shareX').addEventListener('click', () => {
   if (!lastWish) return;
-  const text = encodeURIComponent('2027 dileğim: ' + lastWish.wish_text + '\n🎄 Sen de dileğini ağaca as: https://dilekagaci.xyz');
-  window.open('https://twitter.com/intent/tweet?text=' + text, '_blank');
+  window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(T().share(lastWish.wish_text)), '_blank');
+});
+document.getElementById('shareThreads').addEventListener('click', () => {
+  if (!lastWish) return;
+  window.open('https://www.threads.net/intent/post?text=' + encodeURIComponent(T().share(lastWish.wish_text)), '_blank');
 });
 document.getElementById('shareCard').addEventListener('click', async () => {
   if (!lastWish) return;
@@ -189,7 +261,7 @@ function tick(){
   const target = new Date('2027-01-01T00:00:00+03:00').getTime();
   let s = Math.max(0, Math.floor((target - Date.now())/1000));
   const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60), sec = s%60;
-  document.getElementById('countdown').textContent = `Yeni yıla ${d} gün ${h} saat ${m} dk ${sec} sn`;
+  document.getElementById('countdown').textContent = T().countdown(d, h, m, sec);
 }
 setInterval(tick, 1000); tick();
 // Kar (2D üst katman)
@@ -200,6 +272,30 @@ for (let i = 0; i < 120; i++) flakes.push({x:Math.random()*W, y:Math.random()*H,
   flakes.forEach(f => { f.y += f.s; f.x += Math.sin(f.y/40)*.4; if (f.y > H) { f.y = 0; f.x = Math.random()*W; }
     sx.beginPath(); sx.arc(f.x, f.y, f.r, 0, 7); sx.fill(); });
   requestAnimationFrame(loop); })();
+/* ---------- Müzik: Jingle Bells (WebAudio, telifsiz melodi) ---------- */
+let audioCtx = null, musicOn = false, musicTimer = null;
+const JB = [[659,.4],[659,.4],[659,.8],[659,.4],[659,.4],[659,.8],[659,.4],[784,.4],[523,.6],[587,.2],[659,1.2],[698,.4],[698,.4],[698,.6],[698,.2],[698,.4],[659,.4],[659,.4],[659,.2],[659,.2],[659,.4],[587,.4],[587,.4],[659,.4],[587,.8],[784,.8]];
+function playNote(f, t, d) {
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'triangle'; o.frequency.value = f;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .03);
+  g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + d + .05);
+}
+function playMelody() {
+  if (!musicOn) return;
+  let t = audioCtx.currentTime + .05;
+  JB.forEach(([f, d]) => { playNote(f, t, d * .92); t += d; });
+  musicTimer = setTimeout(playMelody, (t - audioCtx.currentTime) * 1000 + 250);
+}
+document.getElementById('musicBtn').addEventListener('click', () => {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  musicOn = !musicOn;
+  document.getElementById('musicBtn').textContent = musicOn ? '🔕' : '🔔';
+  if (musicOn) { audioCtx.resume(); playMelody(); }
+  else clearTimeout(musicTimer);
+});
+applyLang();
 load();
 </script>
 </body>
