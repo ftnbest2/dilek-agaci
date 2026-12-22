@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dilek Ağacı — 2027'den ne bekliyorsun?</title>
-<meta name="description" content="Yeni yıl dileğini kağıda yaz, ağaca as. 2027'den ne bekliyorsun?">
+<meta name="description" content="Yeni yıl dileğini kağıda yaz, 3D ağaca as. 2027'den ne bekliyorsun?">
 <meta property="og:title" content="Dilek Ağacı">
 <meta property="og:description" content="2027'den ne bekliyorsun? Dileğini yaz, ağaca as.">
 <meta property="og:type" content="website">
@@ -14,9 +14,10 @@
   header{text-align:center;padding:24px 16px 4px}
   h1{margin:0;font-size:34px}
   #countdown{opacity:.9;margin-top:6px}
-  #tree{position:relative;width:min(92vw,520px);height:520px;margin:10px auto;background:radial-gradient(ellipse at 50% 30%,#14532d 0 42%,#0b1e3a 72%);border-radius:24px;touch-action:none;overflow:hidden}
-  .note{position:absolute;width:74px;min-height:52px;background:#fff8dc;color:#333;border-radius:4px;padding:6px;font-size:11px;box-shadow:0 4px 10px rgba(0,0,0,.4);transform:translate(-50%,0);cursor:pointer}
-  .note:before{content:"";position:absolute;top:-14px;left:50%;width:2px;height:14px;background:#e11d48}
+  #tree{position:relative;width:min(94vw,540px);height:540px;margin:10px auto;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#12325e 0 55%,#0b1e3a 78%);cursor:grab;touch-action:none}
+  #tree:active{cursor:grabbing}
+  #tree canvas{display:block}
+  #hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;opacity:.75;pointer-events:none}
   form{max-width:520px;margin:14px auto;padding:0 16px;display:grid;gap:8px}
   input,textarea,button{font:inherit;border-radius:10px;border:0;padding:12px}
   textarea{resize:vertical}
@@ -24,7 +25,7 @@
   #list{max-width:520px;margin:20px auto;padding:0 16px 40px;display:grid;gap:8px}
   .wish{background:rgba(255,255,255,.08);border-radius:10px;padding:10px 12px}
   .wish b{color:#fde68a}
-  canvas.snow{position:fixed;inset:0;pointer-events:none}
+  canvas.snow{position:fixed;inset:0;pointer-events:none;z-index:5}
 </style>
 </head>
 <body>
@@ -32,10 +33,10 @@
 <header>
   <h1>🎄 Dilek Ağacı</h1>
   <div id="countdown"></div>
-  <p>2027'den ne bekliyorsun? Kağıda yaz, ağaca as.</p>
+  <p>2027'den ne bekliyorsun? Kağıda yaz, ağaca as. Ağacı parmağınla çevir!</p>
 </header>
 
-<div id="tree" title="Ağaca dokun: dileğin oraya asılsın"></div>
+<div id="tree"><div id="hint">↔️ Sürükle: ağaç döner • Ağaca dokun: dileğin oraya asılsın</div></div>
 
 <form id="form">
   <input id="username" maxlength="30" placeholder="Rumuzun (isteğe bağlı — boş = Anonim)">
@@ -50,16 +51,10 @@
 <div id="list"></div>
 
 <script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script>
 const cfg = window.DILEK_CONFIG || {};
 const hasDb = cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY;
-const tree = document.getElementById('tree');
-let hangPos = {x: 50, y: 40};
-tree.addEventListener('pointerdown', e => {
-  const r = tree.getBoundingClientRect();
-  hangPos = {x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100};
-  tree.style.outline = '2px solid #eab308'; setTimeout(()=>tree.style.outline='', 300);
-});
 async function api(path, opts={}) {
   const res = await fetch(cfg.SUPABASE_URL + '/rest/v1/' + path, {
     ...opts, headers: {'apikey': cfg.SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + cfg.SUPABASE_ANON_KEY, 'Content-Type': 'application/json', ...(opts.headers||{})}
@@ -67,20 +62,96 @@ async function api(path, opts={}) {
   if (!res.ok) throw new Error(await res.text());
   return res.status === 204 ? null : res.json();
 }
+
+/* ---------- 3D Ağaç (Three.js) ---------- */
+const holder = document.getElementById('tree');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.set(0, 3.4, 11.5); camera.lookAt(0, 2.6, 0);
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+holder.appendChild(renderer.domElement);
+function sizeRenderer(){ const w = holder.clientWidth, h = holder.clientHeight; renderer.setSize(w, h); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+sizeRenderer(); addEventListener('resize', sizeRenderer);
+scene.add(new THREE.AmbientLight(0xffffff, .75));
+const key = new THREE.DirectionalLight(0xfff2cc, 1.1); key.position.set(4, 8, 6); scene.add(key);
+const rim = new THREE.DirectionalLight(0x88aaff, .5); rim.position.set(-6, 4, -4); scene.add(rim);
+
+const treeGroup = new THREE.Group(); scene.add(treeGroup);
+const green = [0x22a35e, 0x1c8a50, 0x177245].map(c => new THREE.MeshStandardMaterial({color:c, roughness:.85}));
+[[3.1, 2.6, 1.15], [2.45, 2.3, 2.95], [1.7, 2.0, 4.6]].forEach(([r, h, y], i) => {
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 48), green[i]); cone.position.y = y; treeGroup.add(cone);
+});
+const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.34, .42, 1.1, 20), new THREE.MeshStandardMaterial({color:0x7c4a21, roughness:1}));
+trunk.position.y = .35; treeGroup.add(trunk);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(3.9, 40), new THREE.MeshStandardMaterial({color:0xe8f2ff, roughness:1}));
+ground.rotation.x = -Math.PI/2; ground.position.y = .01; treeGroup.add(ground);
+// Yıldız
+const starShape = new THREE.Shape();
+for (let i = 0; i < 10; i++) { const a = i * Math.PI/5 - Math.PI/2, r = i % 2 ? .22 : .52;
+  const x = Math.cos(a)*r, y = Math.sin(a)*r; i ? starShape.lineTo(x, y) : starShape.moveTo(x, y); }
+const star = new THREE.Mesh(new THREE.ExtrudeGeometry(starShape, {depth:.12, bevelEnabled:false}),
+  new THREE.MeshStandardMaterial({color:0xffd93b, emissive:0xa67c00, emissiveIntensity:.5}));
+star.position.set(0, 6.05, -.06); treeGroup.add(star);
+// Süs topları
+const ornCols = [0xef4444, 0x3b82f6, 0xf5c542, 0xa855f7];
+for (let i = 0; i < 46; i++) {
+  const t = Math.random(), y = 1.1 + t * 4.5, rMax = 3.25 * (1 - (y - .6) / 6.4) * .96;
+  const a = Math.random() * Math.PI * 2, r = rMax * (0.82 + Math.random() * .16);
+  const s = new THREE.Mesh(new THREE.SphereGeometry(.11, 14, 14),
+    new THREE.MeshStandardMaterial({color: ornCols[i % 4], roughness:.25, metalness:.55}));
+  s.position.set(Math.cos(a)*r, y, Math.sin(a)*r); treeGroup.add(s);
+}
+// Kağıt notlar (sprite)
+function noteSprite(text) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 176;
+  const x = c.getContext('2d');
+  x.strokeStyle = '#e11d48'; x.lineWidth = 7; x.beginPath(); x.moveTo(128, 4); x.lineTo(128, 30); x.stroke();
+  x.fillStyle = '#fff8dc'; x.fillRect(14, 28, 228, 140);
+  x.strokeStyle = '#d9c98a'; x.strokeRect(14, 28, 228, 140);
+  x.fillStyle = '#333'; x.font = '21px sans-serif';
+  const words = text.split(' '); let line = '', yy = 62;
+  for (const w of words) { if ((line + ' ' + w).length > 15) { x.fillText(line, 28, yy); yy += 26; line = w; if (yy > 152) break; } else line = line ? line + ' ' + w : w; }
+  if (line && yy <= 152) x.fillText(line, 28, yy);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.CanvasTexture(c), transparent:true}));
+  sp.scale.set(1.15, .8, 1); return sp;
+}
+const notesGroup = new THREE.Group(); treeGroup.add(notesGroup);
+function placeNote(w) {
+  const px = (w.position_x ?? 50) / 100, py = (w.position_y ?? 45) / 100;
+  const y = 1.2 + py * 4.4, ang = px * Math.PI * 2;
+  const rMax = 3.25 * (1 - (y - .6) / 6.4) * 1.04;
+  const sp = noteSprite(w.wish_text);
+  sp.position.set(Math.cos(ang) * rMax, y, Math.sin(ang) * rMax);
+  notesGroup.add(sp);
+}
+// Döndürme (sürükle) + dokunma noktası
+let dragging = false, lastX = 0, vel = .0035, downAt = null;
+let hangPos = {x: 50, y: 45};
+holder.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; downAt = {x:e.clientX, y:e.clientY}; holder.setPointerCapture(e.pointerId); });
+holder.addEventListener('pointermove', e => { if (!dragging) return; const dx = e.clientX - lastX; lastX = e.clientX; treeGroup.rotation.y += dx * .012; vel = dx * .012; });
+holder.addEventListener('pointerup', e => {
+  dragging = false;
+  if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6) {
+    const r = holder.getBoundingClientRect();
+    hangPos = {x: (e.clientX - r.left) / r.width * 100, y: 100 - (e.clientY - r.top) / r.height * 100};
+    holder.style.outline = '3px solid #eab308'; setTimeout(()=>holder.style.outline='', 350);
+  }
+  downAt = null;
+});
+(function animate(){ requestAnimationFrame(animate);
+  if (!dragging) { treeGroup.rotation.y += vel; vel = .0035 + (vel - .0035) * .95; }
+  star.rotation.y += .02;
+  renderer.render(scene, camera); })();
+
+/* ---------- Veri ---------- */
 let localWishes = [];
 async function load() {
   let wishes = localWishes;
   if (hasDb) { try { wishes = await api('wishes?select=*&order=created_at.desc&limit=200'); } catch(e){} }
-  tree.querySelectorAll('.note').forEach(n=>n.remove());
-  wishes.slice(0,60).forEach(w=>{
-    const d = document.createElement('div'); d.className='note';
-    d.style.left = (w.position_x ?? (10+Math.random()*80)) + '%';
-    d.style.top = (w.position_y ?? (10+Math.random()*70)) + '%';
-    d.textContent = w.wish_text; d.title = (w.username || 'Anonim');
-    tree.appendChild(d);
-  });
-  document.getElementById('list').innerHTML = wishes.map(w=>
-    `<div class="wish"><b>${(w.username||'Anonim')}</b><br>${w.wish_text}</div>`).join('');
+  while (notesGroup.children.length) notesGroup.remove(notesGroup.children[0]);
+  wishes.slice(0, 60).forEach(placeNote);
+  document.getElementById('list').innerHTML = wishes.map(w =>
+    `<div class="wish"><b>${(w.username || 'Anonim')}</b><br>${w.wish_text}</div>`).join('');
 }
 let lastWish = null;
 document.getElementById('form').addEventListener('submit', async e => {
@@ -91,26 +162,26 @@ document.getElementById('form').addEventListener('submit', async e => {
   if (!w.wish_text) return;
   if (hasDb) { try { await api('wishes', {method:'POST', body: JSON.stringify(w)}); } catch(err){ localWishes.unshift(w); } }
   else localWishes.unshift(w);
-  lastWish = w; document.getElementById('shareRow').style.display='flex';
+  lastWish = w; document.getElementById('shareRow').style.display = 'flex';
   e.target.reset(); load();
 });
-document.getElementById('shareX').addEventListener('click', ()=>{
+document.getElementById('shareX').addEventListener('click', () => {
   if (!lastWish) return;
   const text = encodeURIComponent('2027 dileğim: ' + lastWish.wish_text + '\n🎄 Sen de dileğini ağaca as: https://dilekagaci.xyz');
   window.open('https://twitter.com/intent/tweet?text=' + text, '_blank');
 });
-document.getElementById('shareCard').addEventListener('click', async ()=>{
+document.getElementById('shareCard').addEventListener('click', async () => {
   if (!lastWish) return;
-  const c = document.createElement('canvas'); c.width=1080; c.height=1350;
-  const x = c.getContext('2d'); x.fillStyle='#14532d'; x.fillRect(0,0,1080,1350);
-  x.fillStyle='#fff8dc'; x.fillRect(140,340,800,560);
-  x.fillStyle='#111'; x.font='44px sans-serif';
-  x.fillText(lastWish.wish_text.slice(0,120), 190, 480, 700);
-  x.fillStyle='#fff'; x.font='bold 52px sans-serif'; x.fillText('🎄 Dilek Ağacı — dilekagaci.xyz', 90, 1100, 900);
-  c.toBlob(async b=>{
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+  const x = c.getContext('2d'); x.fillStyle = '#14532d'; x.fillRect(0, 0, 1080, 1350);
+  x.fillStyle = '#fff8dc'; x.fillRect(140, 340, 800, 560);
+  x.fillStyle = '#111'; x.font = '44px sans-serif';
+  x.fillText(lastWish.wish_text.slice(0, 120), 190, 480, 700);
+  x.fillStyle = '#fff'; x.font = 'bold 52px sans-serif'; x.fillText('🎄 Dilek Ağacı — dilekagaci.xyz', 90, 1100, 900);
+  c.toBlob(async b => {
     const f = new File([b], 'dilek.png', {type:'image/png'});
     if (navigator.canShare && navigator.canShare({files:[f]})) await navigator.share({files:[f]});
-    else { const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='dilek.png'; a.click(); }
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'dilek.png'; a.click(); }
   });
 });
 // Geri sayım (İstanbul, 1 Ocak 2027 00:00)
@@ -121,13 +192,13 @@ function tick(){
   document.getElementById('countdown').textContent = `Yeni yıla ${d} gün ${h} saat ${m} dk ${sec} sn`;
 }
 setInterval(tick, 1000); tick();
-// Kar
-const sc = document.getElementById('snow'), sx = sc.getContext('2d'); let W,H,flakes=[];
-function rs(){ W=sc.width=innerWidth; H=sc.height=innerHeight; } addEventListener('resize', rs); rs();
-for (let i=0;i<120;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+1,s:Math.random()+.4});
-(function loop(){ sx.clearRect(0,0,W,H); sx.fillStyle='#fff';
-  flakes.forEach(f=>{ f.y+=f.s; f.x+=Math.sin(f.y/40)*.4; if(f.y>H){f.y=0;f.x=Math.random()*W;}
-    sx.beginPath(); sx.arc(f.x,f.y,f.r,0,7); sx.fill(); });
+// Kar (2D üst katman)
+const sc = document.getElementById('snow'), sx = sc.getContext('2d'); let W, H, flakes = [];
+function rs(){ W = sc.width = innerWidth; H = sc.height = innerHeight; } addEventListener('resize', rs); rs();
+for (let i = 0; i < 120; i++) flakes.push({x:Math.random()*W, y:Math.random()*H, r:Math.random()*2+1, s:Math.random()+.4});
+(function loop(){ sx.clearRect(0, 0, W, H); sx.fillStyle = '#fff';
+  flakes.forEach(f => { f.y += f.s; f.x += Math.sin(f.y/40)*.4; if (f.y > H) { f.y = 0; f.x = Math.random()*W; }
+    sx.beginPath(); sx.arc(f.x, f.y, f.r, 0, 7); sx.fill(); });
   requestAnimationFrame(loop); })();
 load();
 </script>
