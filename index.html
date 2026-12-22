@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dilek Ağacı — 2027'den ne bekliyorsun?</title>
+<meta name="description" content="Yeni yıl dileğini kağıda yaz, ağaca as. 2027'den ne bekliyorsun?">
+<meta property="og:title" content="Dilek Ağacı">
+<meta property="og:description" content="2027'den ne bekliyorsun? Dileğini yaz, ağaca as.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  body{margin:0;font-family:system-ui,sans-serif;background:#0b1e3a;color:#fff;overflow-x:hidden}
+  header{text-align:center;padding:24px 16px 4px}
+  h1{margin:0;font-size:34px}
+  #countdown{opacity:.9;margin-top:6px}
+  #tree{position:relative;width:min(92vw,520px);height:520px;margin:10px auto;background:radial-gradient(ellipse at 50% 30%,#14532d 0 42%,#0b1e3a 72%);border-radius:24px;touch-action:none;overflow:hidden}
+  .note{position:absolute;width:74px;min-height:52px;background:#fff8dc;color:#333;border-radius:4px;padding:6px;font-size:11px;box-shadow:0 4px 10px rgba(0,0,0,.4);transform:translate(-50%,0);cursor:pointer}
+  .note:before{content:"";position:absolute;top:-14px;left:50%;width:2px;height:14px;background:#e11d48}
+  form{max-width:520px;margin:14px auto;padding:0 16px;display:grid;gap:8px}
+  input,textarea,button{font:inherit;border-radius:10px;border:0;padding:12px}
+  textarea{resize:vertical}
+  button{background:#eab308;color:#111;font-weight:700;cursor:pointer}
+  #list{max-width:520px;margin:20px auto;padding:0 16px 40px;display:grid;gap:8px}
+  .wish{background:rgba(255,255,255,.08);border-radius:10px;padding:10px 12px}
+  .wish b{color:#fde68a}
+  canvas.snow{position:fixed;inset:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas class="snow" id="snow"></canvas>
+<header>
+  <h1>🎄 Dilek Ağacı</h1>
+  <div id="countdown"></div>
+  <p>2027'den ne bekliyorsun? Kağıda yaz, ağaca as.</p>
+</header>
+
+<div id="tree" title="Ağaca dokun: dileğin oraya asılsın"></div>
+
+<form id="form">
+  <input id="username" maxlength="30" placeholder="Rumuzun (isteğe bağlı — boş = Anonim)">
+  <textarea id="wish" maxlength="280" rows="3" placeholder="Dileğin (en fazla 280 karakter)" required></textarea>
+  <button type="submit">🎀 Ağaca As</button>
+  <div id="shareRow" style="display:none;gap:8px">
+    <button type="button" id="shareX">X'te paylaş</button>
+    <button type="button" id="shareCard">Görsel kartı paylaş</button>
+  </div>
+</form>
+
+<div id="list"></div>
+
+<script src="config.js"></script>
+<script>
+const cfg = window.DILEK_CONFIG || {};
+const hasDb = cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY;
+const tree = document.getElementById('tree');
+let hangPos = {x: 50, y: 40};
+tree.addEventListener('pointerdown', e => {
+  const r = tree.getBoundingClientRect();
+  hangPos = {x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100};
+  tree.style.outline = '2px solid #eab308'; setTimeout(()=>tree.style.outline='', 300);
+});
+async function api(path, opts={}) {
+  const res = await fetch(cfg.SUPABASE_URL + '/rest/v1/' + path, {
+    ...opts, headers: {'apikey': cfg.SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + cfg.SUPABASE_ANON_KEY, 'Content-Type': 'application/json', ...(opts.headers||{})}
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.status === 204 ? null : res.json();
+}
+let localWishes = [];
+async function load() {
+  let wishes = localWishes;
+  if (hasDb) { try { wishes = await api('wishes?select=*&order=created_at.desc&limit=200'); } catch(e){} }
+  tree.querySelectorAll('.note').forEach(n=>n.remove());
+  wishes.slice(0,60).forEach(w=>{
+    const d = document.createElement('div'); d.className='note';
+    d.style.left = (w.position_x ?? (10+Math.random()*80)) + '%';
+    d.style.top = (w.position_y ?? (10+Math.random()*70)) + '%';
+    d.textContent = w.wish_text; d.title = (w.username || 'Anonim');
+    tree.appendChild(d);
+  });
+  document.getElementById('list').innerHTML = wishes.map(w=>
+    `<div class="wish"><b>${(w.username||'Anonim')}</b><br>${w.wish_text}</div>`).join('');
+}
+let lastWish = null;
+document.getElementById('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const w = {username: document.getElementById('username').value.trim() || null,
+             wish_text: document.getElementById('wish').value.trim(),
+             position_x: hangPos.x, position_y: hangPos.y, ribbon_color: 'red', language: 'tr'};
+  if (!w.wish_text) return;
+  if (hasDb) { try { await api('wishes', {method:'POST', body: JSON.stringify(w)}); } catch(err){ localWishes.unshift(w); } }
+  else localWishes.unshift(w);
+  lastWish = w; document.getElementById('shareRow').style.display='flex';
+  e.target.reset(); load();
+});
+document.getElementById('shareX').addEventListener('click', ()=>{
+  if (!lastWish) return;
+  const text = encodeURIComponent('2027 dileğim: ' + lastWish.wish_text + '\n🎄 Sen de dileğini ağaca as: https://dilekagaci.xyz');
+  window.open('https://twitter.com/intent/tweet?text=' + text, '_blank');
+});
+document.getElementById('shareCard').addEventListener('click', async ()=>{
+  if (!lastWish) return;
+  const c = document.createElement('canvas'); c.width=1080; c.height=1350;
+  const x = c.getContext('2d'); x.fillStyle='#14532d'; x.fillRect(0,0,1080,1350);
+  x.fillStyle='#fff8dc'; x.fillRect(140,340,800,560);
+  x.fillStyle='#111'; x.font='44px sans-serif';
+  x.fillText(lastWish.wish_text.slice(0,120), 190, 480, 700);
+  x.fillStyle='#fff'; x.font='bold 52px sans-serif'; x.fillText('🎄 Dilek Ağacı — dilekagaci.xyz', 90, 1100, 900);
+  c.toBlob(async b=>{
+    const f = new File([b], 'dilek.png', {type:'image/png'});
+    if (navigator.canShare && navigator.canShare({files:[f]})) await navigator.share({files:[f]});
+    else { const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='dilek.png'; a.click(); }
+  });
+});
+// Geri sayım (İstanbul, 1 Ocak 2027 00:00)
+function tick(){
+  const target = new Date('2027-01-01T00:00:00+03:00').getTime();
+  let s = Math.max(0, Math.floor((target - Date.now())/1000));
+  const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60), sec = s%60;
+  document.getElementById('countdown').textContent = `Yeni yıla ${d} gün ${h} saat ${m} dk ${sec} sn`;
+}
+setInterval(tick, 1000); tick();
+// Kar
+const sc = document.getElementById('snow'), sx = sc.getContext('2d'); let W,H,flakes=[];
+function rs(){ W=sc.width=innerWidth; H=sc.height=innerHeight; } addEventListener('resize', rs); rs();
+for (let i=0;i<120;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+1,s:Math.random()+.4});
+(function loop(){ sx.clearRect(0,0,W,H); sx.fillStyle='#fff';
+  flakes.forEach(f=>{ f.y+=f.s; f.x+=Math.sin(f.y/40)*.4; if(f.y>H){f.y=0;f.x=Math.random()*W;}
+    sx.beginPath(); sx.arc(f.x,f.y,f.r,0,7); sx.fill(); });
+  requestAnimationFrame(loop); })();
+load();
+</script>
+</body>
+</html>
