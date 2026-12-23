@@ -19,7 +19,7 @@
   header{text-align:center;padding:24px 16px 4px}
   h1{margin:0;font-size:34px}
   #countdown{opacity:.9;margin-top:6px}
-  #tree{position:relative;width:min(94vw,540px);height:540px;margin:10px auto;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#12325e 0 55%,#0b1e3a 78%);cursor:grab;touch-action:none}
+  #tree{position:relative;width:min(94vw,540px);height:540px;margin:10px auto;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#12325e 0 55%,#0b1e3a 78%);cursor:grab;touch-action:pan-y}
   #tree:active{cursor:grabbing}
   #tree canvas{display:block}
   #hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;opacity:.75;pointer-events:none}
@@ -44,7 +44,8 @@
 </header>
 <button id="musicBtn" title="Jingle Bells" style="position:fixed;right:14px;bottom:14px;z-index:9;width:52px;height:52px;border-radius:50%;font-size:22px;padding:0">🔔</button>
 
-<div id="tree"><div id="hint">↔️ Sürükle: ağaç döner • Ağaca dokun: dileğin oraya asılsın</div></div>
+<div style="text-align:center;margin:6px 0 2px"><button id="createBtn" style="font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 22px;background:#eab308;color:#111;cursor:pointer">✍️ Dileğini Oluştur</button></div>
+<div id="tree"><div id="hint">↔️ Yatay sürükle: ağaç döner • Ağaca dokun: dileğin oraya asılsın</div></div>
 
 <form id="form">
   <input id="username" maxlength="30" placeholder="Rumuzun (isteğe bağlı — boş = Anonim)">
@@ -217,6 +218,7 @@ let dragging = false, lastX = 0, vel = .0035, downAt = null;
 let hangPos = {x: 50, y: 45};
 holder.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; downAt = {x:e.clientX, y:e.clientY}; holder.setPointerCapture(e.pointerId); });
 holder.addEventListener('pointermove', e => { if (!dragging) return; const dx = e.clientX - lastX; lastX = e.clientX; treeGroup.rotation.y += dx * .012; vel = dx * .012; });
+holder.addEventListener('pointercancel', () => { dragging = false; downAt = null; });
 holder.addEventListener('pointerup', e => {
   dragging = false;
   if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6) {
@@ -257,6 +259,7 @@ function applyLang() {
   document.documentElement.lang = LANG;
   document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
   document.getElementById('t-title').textContent = t.title;
+  document.getElementById('createBtn').textContent = t.create || '✍️ Dileğini Oluştur';
   document.getElementById('t-sub').textContent = t.sub;
   document.getElementById('hint').textContent = t.hint;
   document.getElementById('username').placeholder = t.user;
@@ -376,6 +379,10 @@ document.getElementById('musicBtn').addEventListener('click', () => {
   document.getElementById('musicBtn').textContent = musicOn ? '🔕' : '🔔';
   if (musicOn) { audioCtx.resume(); playMelody(); }
   else clearTimeout(musicTimer);
+});
+document.getElementById('createBtn').addEventListener('click', () => {
+  document.getElementById('form').scrollIntoView({behavior:'smooth', block:'center'});
+  setTimeout(() => document.getElementById('wish').focus({preventScroll:true}), 450);
 });
 applyLang();
 load();
