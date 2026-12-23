@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
 <title>Dilek Ağacı — 2027'den ne bekliyorsun?</title>
 <meta name="description" content="Yeni yıl dileğini kağıda yaz, 3D ağaca as. 2027'den ne bekliyorsun?">
 <meta property="og:title" content="Dilek Ağacı">
@@ -288,6 +290,8 @@ async function load(skipNotes) {
     `<div class="wish"><b>${(w.username || T().anon)}</b><br>${w.wish_text}</div>`).join('');
 }
 let lastWish = null;
+const BAD_WORDS = ['sik','amk','aq','orospu','piç','pic','yarrak','göt','siktir','fuck','shit','bitch','nigger','porn','casino','bahis'];
+function hasBad(t){ const low = ' ' + String(t).toLowerCase().replace(/[^a-zçğıöşü ]/gi,' ') + ' '; return BAD_WORDS.some(w => low.includes(' ' + w) || (w.length > 3 && low.includes(w))); }
 document.getElementById('form').addEventListener('submit', async e => {
   e.preventDefault();
   const msg = document.getElementById('formMsg'); msg.textContent = '';
@@ -296,6 +300,10 @@ document.getElementById('form').addEventListener('submit', async e => {
              wish_text: document.getElementById('wish').value.trim(),
              position_x: hangPos.x, position_y: hangPos.y, ribbon_color: 'red', language: LANG};
   if (!w.wish_text) return;
+  // Spam koruması: 60 saniyede bir dilek + basit küfür filtresi
+  const lastTs = +(localStorage.getItem('dilek_last') || 0), waitMs = 60000 - (Date.now() - lastTs);
+  if (waitMs > 0) { msg.textContent = T().wait.replace('{s}', Math.ceil(waitMs / 1000)); return; }
+  if (hasBad(w.wish_text) || hasBad(uname)) { msg.textContent = T().bad; return; }
   // Rumuz bu dilde tek olsun: doluysa sıradaki boş varyantı öner
   if (uname && hasDb) {
     try {
@@ -312,6 +320,7 @@ document.getElementById('form').addEventListener('submit', async e => {
   let saved = false;
   if (hasDb) { try { await api('wishes', {method:'POST', body: JSON.stringify(w)}); saved = true; } catch(err){ localWishes.unshift(w); } }
   else localWishes.unshift(w);
+  localStorage.setItem('dilek_last', Date.now());
   lastWish = w; document.getElementById('shareRow').style.display = 'flex';
   e.target.reset();
   if (saved) {
