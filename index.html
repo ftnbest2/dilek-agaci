@@ -68,7 +68,7 @@
   </div>
 </div>
 
-<div id="list"></div>
+
 
 <script src="config.js"></script>
 <script src="i18n.js"></script>
@@ -293,8 +293,6 @@ async function load(skipNotes) {
     [...wishes].reverse().slice(0, 60).forEach((w, i) => placeNote(w, ALL_SLOTS[i % ALL_SLOTS.length], false));
   }
   document.getElementById('counter').textContent = T().count(wishes.length);
-  document.getElementById('list').innerHTML = wishes.map(w =>
-    `<div class="wish"><b>${(w.username || T().anon)}</b><br>${w.wish_text}</div>`).join('');
 }
 let lastWish = null;
 const BAD_WORDS = ['sik','amk','aq','orospu','piç','pic','yarrak','göt','siktir','fuck','shit','bitch','nigger','porn','casino','bahis'];
@@ -325,7 +323,7 @@ document.getElementById('form').addEventListener('submit', async e => {
     } catch(err){}
   }
   let saved = false;
-  if (hasDb) { try { await api('wishes', {method:'POST', body: JSON.stringify(w)}); saved = true; } catch(err){ localWishes.unshift(w); } }
+  if (hasDb) { try { await api('wishes', {method:'POST', body: JSON.stringify(w)}); saved = true; } catch(err){ msg.textContent = T().err; return; } }
   else localWishes.unshift(w);
   localStorage.setItem('dilek_last', Date.now());
   lastWish = w; document.getElementById('shareRow').style.display = 'flex';
