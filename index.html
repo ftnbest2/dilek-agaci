@@ -448,12 +448,20 @@ function playMelody() {
   JB.forEach(([f, d]) => { playNote(f, t, d * .92); t += d; });
   musicTimer = setTimeout(playMelody, (t - audioCtx.currentTime) * 1000 + 250);
 }
-document.getElementById('musicBtn').addEventListener('click', () => {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  musicOn = !musicOn;
-  document.getElementById('musicBtn').textContent = musicOn ? '🔕' : '🔔';
-  if (musicOn) { audioCtx.resume(); playMelody(); }
-  else clearTimeout(musicTimer);
+document.getElementById('musicBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('musicBtn');
+  if (!musicOn) {
+    // Aç: taze ses motoru kur ve çalmaya başla
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    musicOn = true; btn.textContent = '🎶';
+    await audioCtx.resume();
+    playMelody();
+  } else {
+    // Kapat: motoru tamamen kapat — önceden planlanmış notalar da anında susar
+    musicOn = false; btn.textContent = '🔔';
+    clearTimeout(musicTimer);
+    if (audioCtx) { try { await audioCtx.close(); } catch(e){} audioCtx = null; }
+  }
 });
 document.getElementById('createBtn').addEventListener('click', () => {
   document.getElementById('form').scrollIntoView({behavior:'smooth', block:'center'});
