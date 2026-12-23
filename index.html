@@ -150,7 +150,7 @@ const glow = new THREE.PointLight(0xffc46b, 1.15, 12); glow.position.set(0, 3.2,
   rib.position.copy(box.position); rib.rotation.y = box.rotation.y; treeGroup.add(rib);
 });
 // Kağıt notlar (yüksek çözünürlüklü sprite — net okunur)
-function noteSprite(text) {
+function noteSprite(text, username) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 368;
   const x = c.getContext('2d');
   x.strokeStyle = '#e11d48'; x.lineWidth = 10; x.beginPath(); x.moveTo(256, 6); x.lineTo(256, 58); x.stroke();
@@ -162,12 +162,16 @@ function noteSprite(text) {
   x.fillStyle = '#1f2937'; x.font = 'bold 37px system-ui, sans-serif'; x.textBaseline = 'top';
   const words = String(text).split(/\s+/); const lines = []; let line = '';
   for (const w of words) {
-    if ((line + ' ' + w).trim().length > 17) { lines.push(line.trim()); line = w; if (lines.length === 6) break; }
+    if ((line + ' ' + w).trim().length > 17) { lines.push(line.trim()); line = w; if (lines.length === 5) break; }
     else line = line + ' ' + w;
   }
-  if (line.trim() && lines.length < 6) lines.push(line.trim());
-  if (lines.length === 6) lines[5] = lines[5].replace(/.$/, '…');
+  if (line.trim() && lines.length < 5) lines.push(line.trim());
+  if (lines.length === 5) lines[4] = lines[4].replace(/.$/, '…');
   lines.forEach((ln, i) => x.fillText(ln, 48, 84 + i * 44, 416));
+  // Kağıdın altında imza: -kullaniciadi
+  x.fillStyle = '#6b7280'; x.font = 'italic bold 30px system-ui, sans-serif'; x.textAlign = 'right';
+  x.fillText('-' + (username || (window.I18N && window.I18N[localStorage.getItem('dilek_lang') || 'tr'] || {}).anon || 'Anonim'), 464, 296, 400);
+  x.textAlign = 'left';
   const tex = new THREE.CanvasTexture(c); tex.anisotropy = 8;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent:true}));
   sp.scale.set(1.5, 1.08, 1); return sp;
@@ -196,7 +200,7 @@ function nearestFreeSlot(px, py) {
 }
 const flyAnims = [];
 function placeNote(w, slot, animate) {
-  const sp = noteSprite(w.wish_text);
+  const sp = noteSprite(w.wish_text, w.username);
   const to = slotPos(slot);
   occupied.add(slotKey(slot));
   if (animate) {
