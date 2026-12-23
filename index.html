@@ -248,6 +248,8 @@ holder.addEventListener('pointerup', e => {
 
 /* ---------- Dil (11 dil, her dilin kendi ağacı/listesi/sayacı) ---------- */
 let LANG = localStorage.getItem('dilek_lang') || 'tr';
+const urlLang = new URLSearchParams(location.search).get('lang');
+if (urlLang && window.I18N[urlLang]) { LANG = urlLang; localStorage.setItem('dilek_lang', LANG); }
 const langSel = document.getElementById('lang');
 Object.entries(window.I18N).forEach(([code, t]) => {
   const o = document.createElement('option'); o.value = code; o.textContent = t.name; langSel.appendChild(o);
