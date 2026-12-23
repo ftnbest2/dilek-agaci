@@ -60,6 +60,13 @@
   </div>
   <div id="formMsg" style="min-height:18px;color:#fde68a"></div>
 </form>
+<div id="cardBox" style="display:none;text-align:center;margin:12px auto;max-width:340px">
+  <img id="cardImg" alt="" style="width:100%;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.45)">
+  <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap">
+    <button id="dlBtn" type="button" style="font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 20px;background:#eab308;color:#111;cursor:pointer">⬇️ Görseli İndir</button>
+    <button id="shBtn" type="button" style="font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 20px;background:#1f2937;color:#fff;cursor:pointer">📤 Paylaş</button>
+  </div>
+</div>
 
 <div id="list"></div>
 
@@ -341,16 +348,56 @@ document.getElementById('shareThreads').addEventListener('click', () => {
 document.getElementById('shareCard').addEventListener('click', async () => {
   if (!lastWish) return;
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
-  const x = c.getContext('2d'); x.fillStyle = '#14532d'; x.fillRect(0, 0, 1080, 1350);
-  x.fillStyle = '#fff8dc'; x.fillRect(140, 340, 800, 560);
-  x.fillStyle = '#111'; x.font = '44px sans-serif';
-  x.fillText(lastWish.wish_text.slice(0, 120), 190, 480, 700);
-  x.fillStyle = '#fff'; x.font = 'bold 52px sans-serif'; x.fillText('🎄 Dilek Ağacı — dilekagaci.xyz', 90, 1100, 900);
-  c.toBlob(async b => {
-    const f = new File([b], 'dilek.png', {type:'image/png'});
-    if (navigator.canShare && navigator.canShare({files:[f]})) await navigator.share({files:[f]});
-    else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'dilek.png'; a.click(); }
+  const x = c.getContext('2d');
+  // Şık kart: koyu yeşil degrade + altın çerçeve + mini çam ağacı
+  const g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, '#052e16'); g.addColorStop(.55, '#14532d'); g.addColorStop(1, '#052e16');
+  x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
+  x.strokeStyle = '#eab308'; x.lineWidth = 6; x.strokeRect(36, 36, 1008, 1278);
+  x.strokeStyle = 'rgba(234,179,8,.4)'; x.lineWidth = 2; x.strokeRect(56, 56, 968, 1238);
+  for (let i = 0; i < 90; i++) { x.fillStyle = 'rgba(255,255,255,' + (Math.random() * .5 + .25) + ')'; x.beginPath(); x.arc(Math.random() * 1080, Math.random() * 1350, Math.random() * 3 + 1, 0, 7); x.fill(); }
+  // Mini çam (üst orta)
+  x.fillStyle = '#7c4a21'; x.fillRect(520, 268, 40, 52);
+  [[430,300,220],[462,232,168],[494,168,116]].forEach(([tx, ty, tw]) => { x.fillStyle = '#16a34a'; x.beginPath(); x.moveTo(540, ty - 84); x.lineTo(tx, ty + 44); x.lineTo(tx + tw, ty + 44); x.closePath(); x.fill(); });
+  x.fillStyle = '#facc15'; x.font = '64px sans-serif'; x.textAlign = 'center'; x.fillText('★', 540, 108);
+  [[486,272],[594,262],[540,196],[508,132],[580,140]].forEach(([bx, by], i) => { x.fillStyle = ['#ef4444','#3b82f6','#facc15','#ec4899','#a855f7'][i]; x.beginPath(); x.arc(bx, by, 13, 0, 7); x.fill(); });
+  // Kağıt
+  x.save(); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 34; x.shadowOffsetY = 12;
+  x.fillStyle = '#fffbe8'; x.fillRect(140, 372, 800, 520); x.restore();
+  x.strokeStyle = '#e11d48'; x.lineWidth = 8; x.beginPath(); x.moveTo(540, 322); x.lineTo(540, 384); x.stroke();
+  x.fillStyle = '#b91c1c'; x.beginPath(); x.arc(540, 392, 14, 0, 7); x.fill();
+  x.strokeStyle = '#d9c98a'; x.lineWidth = 3; x.strokeRect(140, 372, 800, 520);
+  x.fillStyle = '#1f2937'; x.font = 'bold 46px system-ui, sans-serif'; x.textAlign = 'left'; x.textBaseline = 'top';
+  const words = String(lastWish.wish_text).split(/\s+/); const lines = []; let line = '';
+  for (const w of words) { if ((line + ' ' + w).trim().length > 24) { lines.push(line.trim()); line = w; if (lines.length === 8) break; } else line += ' ' + w; }
+  if (line.trim() && lines.length < 8) lines.push(line.trim());
+  lines.forEach((ln, i) => x.fillText(ln, 190, 428 + i * 56, 700));
+  x.fillStyle = '#6b7280'; x.font = 'italic bold 36px system-ui, sans-serif'; x.textAlign = 'right';
+  x.fillText('-' + (lastWish.username || T().anon), 890, 812, 640);
+  x.textAlign = 'center'; x.fillStyle = '#fde68a'; x.font = 'bold 56px system-ui, sans-serif';
+  x.fillText('🎄 Dilek Ağacı', 540, 1004);
+  x.fillStyle = '#fff'; x.font = '42px system-ui, sans-serif';
+  x.fillText('dilekagaci.xyz', 540, 1084);
+  x.textBaseline = 'alphabetic';
+  c.toBlob(b => {
+    // Kart sayfada sabit dursun: önizleme + net İndir / Paylaş tuşları
+    window._cardBlob = b;
+    document.getElementById('cardImg').src = URL.createObjectURL(b);
+    const box = document.getElementById('cardBox'); box.style.display = 'block';
+    document.getElementById('dlBtn').textContent = T().dl;
+    document.getElementById('shBtn').textContent = T().sh;
+    box.scrollIntoView({behavior:'smooth', block:'center'});
   });
+});
+document.getElementById('dlBtn').addEventListener('click', () => {
+  if (!window._cardBlob) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(window._cardBlob); a.download = 'dilek-karti.png'; a.click();
+});
+document.getElementById('shBtn').addEventListener('click', async () => {
+  if (!window._cardBlob) return;
+  const f = new File([window._cardBlob], 'dilek-karti.png', {type:'image/png'});
+  if (navigator.canShare && navigator.canShare({files:[f]})) { try { await navigator.share({files:[f]}); } catch(e){} }
+  else document.getElementById('dlBtn').click();
 });
 // Geri sayım (İstanbul, 1 Ocak 2027 00:00)
 function tick(){
