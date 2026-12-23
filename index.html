@@ -170,7 +170,15 @@ function noteSprite(text, username) {
   x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 14; x.shadowOffsetY = 6;
   x.fillStyle = '#fffbe8'; x.fillRect(26, 56, 460, 292);
   x.shadowColor = 'transparent';
-  x.strokeStyle = '#d9c98a'; x.lineWidth = 3; x.strokeRect(26, 56, 460, 292);
+  // Yılbaşı süsü: kırmızı çift çerçeve, köşelerde altın yıldızlar, üstte kırmızı toplar
+  x.strokeStyle = '#b91c1c'; x.lineWidth = 7; x.strokeRect(26, 56, 460, 292);
+  x.strokeStyle = '#eab308'; x.lineWidth = 2.5; x.strokeRect(40, 70, 432, 264);
+  x.fillStyle = '#eab308'; x.font = '30px sans-serif';
+  [[46,74],[436,74],[46,308],[436,308]].forEach(([sx, sy]) => x.fillText('★', sx, sy + 22));
+  x.fillStyle = '#dc2626';
+  for (let bx = 84; bx <= 428; bx += 43) { x.beginPath(); x.arc(bx, 88, 7, 0, 7); x.fill(); }
+  x.fillStyle = '#fca5a5';
+  for (let bx = 105; bx <= 428; bx += 43) { x.beginPath(); x.arc(bx, 322, 5, 0, 7); x.fill(); }
   x.fillStyle = '#1f2937'; x.font = 'bold 37px system-ui, sans-serif'; x.textBaseline = 'top';
   const words = String(text).split(/\s+/); const lines = []; let line = '';
   for (const w of words) {
@@ -179,7 +187,7 @@ function noteSprite(text, username) {
   }
   if (line.trim() && lines.length < 5) lines.push(line.trim());
   if (lines.length === 5) lines[4] = lines[4].replace(/.$/, '…');
-  lines.forEach((ln, i) => x.fillText(ln, 48, 84 + i * 44, 416));
+  lines.forEach((ln, i) => x.fillText(ln, 48, 108 + i * 40, 416));
   // Kağıdın altında imza: -kullaniciadi
   x.fillStyle = '#6b7280'; x.font = 'italic bold 30px system-ui, sans-serif'; x.textAlign = 'right';
   x.fillText('-' + (username || (window.I18N && window.I18N[localStorage.getItem('dilek_lang') || 'tr'] || {}).anon || 'Anonim'), 464, 296, 400);
@@ -365,12 +373,18 @@ document.getElementById('shareCard').addEventListener('click', async () => {
   x.fillStyle = '#fffbe8'; x.fillRect(140, 372, 800, 520); x.restore();
   x.strokeStyle = '#e11d48'; x.lineWidth = 8; x.beginPath(); x.moveTo(540, 322); x.lineTo(540, 384); x.stroke();
   x.fillStyle = '#b91c1c'; x.beginPath(); x.arc(540, 392, 14, 0, 7); x.fill();
-  x.strokeStyle = '#d9c98a'; x.lineWidth = 3; x.strokeRect(140, 372, 800, 520);
+  // Yılbaşı süsü: kırmızı çift çerçeve, altın köşe yıldızları, üstte kırmızı toplar
+  x.strokeStyle = '#b91c1c'; x.lineWidth = 10; x.strokeRect(140, 372, 800, 520);
+  x.strokeStyle = '#eab308'; x.lineWidth = 3; x.strokeRect(162, 394, 756, 476);
+  x.fillStyle = '#eab308'; x.font = '44px sans-serif'; x.textAlign = 'left';
+  [[168,402],[872,402],[168,830],[872,830]].forEach(([sx, sy]) => x.fillText('★', sx, sy + 34));
+  x.fillStyle = '#dc2626';
+  for (let bx = 226; bx <= 854; bx += 52) { x.beginPath(); x.arc(bx, 424, 9, 0, 7); x.fill(); }
   x.fillStyle = '#1f2937'; x.font = 'bold 46px system-ui, sans-serif'; x.textAlign = 'left'; x.textBaseline = 'top';
   const words = String(lastWish.wish_text).split(/\s+/); const lines = []; let line = '';
   for (const w of words) { if ((line + ' ' + w).trim().length > 24) { lines.push(line.trim()); line = w; if (lines.length === 8) break; } else line += ' ' + w; }
   if (line.trim() && lines.length < 8) lines.push(line.trim());
-  lines.forEach((ln, i) => x.fillText(ln, 190, 428 + i * 56, 700));
+  lines.forEach((ln, i) => x.fillText(ln, 190, 456 + i * 52, 700));
   x.fillStyle = '#6b7280'; x.font = 'italic bold 36px system-ui, sans-serif'; x.textAlign = 'right';
   x.fillText('-' + (lastWish.username || T().anon), 890, 812, 640);
   x.textAlign = 'center'; x.fillStyle = '#fde68a'; x.font = 'bold 56px system-ui, sans-serif';
