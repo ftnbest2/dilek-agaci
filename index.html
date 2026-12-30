@@ -183,6 +183,7 @@
   #tree{
     position:relative; width:100%; height:min(620px, 122vw); border-radius:20px; overflow:hidden;
     background:
+      radial-gradient(circle 46px at 84% 13%, rgba(253,246,216,.95), rgba(253,246,216,.28) 55%, rgba(253,246,216,0) 72%),
       radial-gradient(ellipse 95% 48% at 50% 110%, rgba(130,200,255,.32), transparent 62%),
       radial-gradient(ellipse 130% 95% at 50% -10%, #1a3f74 0%, #10294f 52%, #071831 100%);
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.08), inset 0 -34px 64px rgba(2,8,24,.55), inset 0 26px 54px rgba(100,160,255,.13);
@@ -320,9 +321,181 @@
     html{scroll-behavior:auto}
     .rv{opacity:1; transform:none}
   }
+
+  /* ============ Bölümler (akordiyon) ============ */
+  .acc{margin:30px auto 0; max-width:920px}
+  .acc-head{
+    width:100%; display:flex; align-items:center; gap:13px; cursor:pointer; text-align:left;
+    font-family:"Playfair Display",Georgia,serif; font-size:clamp(21px,4.4vw,29px); font-weight:800; color:#fff;
+    padding:19px 24px; border-radius:var(--r-lg); position:relative; z-index:2;
+    background:linear-gradient(165deg, var(--glass-hi), var(--glass) 50%, var(--glass-lo));
+    border:1px solid var(--stroke); box-shadow:var(--shadow-md), inset 0 1px 0 rgba(255,255,255,.18);
+    backdrop-filter:blur(18px) saturate(1.3); -webkit-backdrop-filter:blur(18px) saturate(1.3);
+    transition:transform .35s var(--ease-out), border-color .35s var(--ease-out), box-shadow .35s var(--ease-out);
+  }
+  .acc-head:hover{transform:translateY(-2px); border-color:rgba(245,197,66,.6); box-shadow:0 24px 50px rgba(1,5,20,.55), 0 0 0 4px rgba(245,197,66,.08), inset 0 1px 0 rgba(255,255,255,.2)}
+  .acc-head:active{transform:translateY(0) scale(.995)}
+  .acc-head .acc-orn{color:var(--gold); font-size:.72em; text-shadow:0 0 16px rgba(245,197,66,.7)}
+  .acc-title{flex:1; line-height:1.25}
+  .acc-chev{color:var(--gold-soft); font-size:.8em; transition:transform .55s var(--ease-out); text-shadow:0 0 14px rgba(245,197,66,.45)}
+  .acc.open .acc-chev{transform:rotate(180deg)}
+  .acc-body{display:grid; grid-template-rows:0fr; visibility:hidden; transition:grid-template-rows .65s var(--ease-io), visibility 0s linear .65s}
+  .acc.open .acc-body{grid-template-rows:1fr; visibility:visible; transition:grid-template-rows .65s var(--ease-io), visibility 0s}
+  .acc-inner{overflow:hidden; min-height:0}
+  .acc .stage{margin-top:22px}
+  .greet-panel{margin:22px auto 0; max-width:680px; padding:26px 26px 24px}
+  .greet-panel .psub{text-align:center; color:var(--ink-dim); font-weight:600; font-size:14.5px; margin:0}
+  .greet-grid{display:grid; gap:12px; max-width:520px; margin:18px auto 0}
+  .greet-grid .btn-gold{justify-self:center; padding:13px 30px; font-size:15.5px}
+
+  /* ============ Işık çelengi + sarkan süsler ============ */
+  .garland{display:block; width:100%; height:62px; margin-top:2px; overflow:visible}
+  .garland path{fill:none; stroke:rgba(245,197,66,.38); stroke-width:2}
+  .garland .bulb{filter:drop-shadow(0 0 6px currentColor); animation:twk 2.8s ease-in-out infinite}
+  @keyframes twk{0%,100%{opacity:1}50%{opacity:.3}}
+  header{position:relative}
+  .orn{position:absolute; top:-4px; display:flex; flex-direction:column; align-items:center; pointer-events:none; transform-origin:top center; animation:swing 5.6s ease-in-out infinite; z-index:1}
+  .orn .str{width:2px; height:52px; background:linear-gradient(180deg, transparent, rgba(245,197,66,.8))}
+  .orn .cap{width:14px; height:9px; border-radius:3px; background:linear-gradient(180deg,#ffe9a8,#b57f0e)}
+  .orn .ball{width:33px; height:33px; border-radius:50%; margin-top:-1px; box-shadow:inset -6px -9px 14px rgba(0,0,0,.38), inset 4px 6px 10px rgba(255,255,255,.55), 0 12px 20px rgba(0,0,0,.42)}
+  .orn.o1{left:5%} .orn.o1 .ball{background:radial-gradient(circle at 32% 28%, #ff9d9d, #d21f3c 58%, #8f0f26)}
+  .orn.o2{right:5%; animation-delay:-2.8s} .orn.o2 .ball{background:radial-gradient(circle at 32% 28%, #fff3c4, #e9b949 58%, #a87408)}
+  @keyframes swing{0%,100%{transform:rotate(3.4deg)}50%{transform:rotate(-3.4deg)}}
+  @media (max-width:560px){ .orn{display:none} .greet-panel{padding:20px 17px} }
+
+  /* ============ Açılan dilek (kurdele çözme) ============ */
+  .wishview{position:fixed; inset:0; z-index:80; display:none; align-items:center; justify-content:center; padding:20px}
+  .wishview.show{display:flex}
+  .wv-back{position:absolute; inset:0; background:rgba(3,8,20,.75); backdrop-filter:blur(9px); -webkit-backdrop-filter:blur(9px); opacity:0; transition:opacity .45s var(--ease-out)}
+  .wishview.show .wv-back{opacity:1}
+  .wv-card{position:relative; width:min(500px,94vw); transform:translateY(30px) scale(.93); opacity:0; transition:transform .55s var(--ease-spring), opacity .4s var(--ease-out)}
+  .wishview.show .wv-card{transform:none; opacity:1}
+  .wv-band{position:relative; height:54px; margin:0 8px; z-index:3}
+  .wv-band .half{position:absolute; top:0; height:100%; width:51.5%; background:linear-gradient(180deg, var(--wvr,#e11d48), var(--wvrd,#b91c1c)); box-shadow:0 8px 18px rgba(0,0,0,.35); transition:transform .65s var(--ease-io), opacity .6s var(--ease-out)}
+  .wv-band .half.l{left:0; border-radius:10px 4px 4px 10px}
+  .wv-band .half.r{right:0; border-radius:4px 10px 10px 4px}
+  .wishview.open .wv-band .half.l{transform:translateX(-118%) rotate(-5deg); opacity:0}
+  .wishview.open .wv-band .half.r{transform:translateX(118%) rotate(5deg); opacity:0}
+  .wv-bow{position:absolute; left:50%; top:50%; width:98px; height:56px; transform:translate(-50%,-50%); transition:transform .55s var(--ease-io), opacity .5s var(--ease-out); z-index:5; pointer-events:none}
+  .wv-bow .lp{position:absolute; top:9px; width:43px; height:32px; border:10px solid var(--wvr,#e11d48); border-radius:50%; box-shadow:0 4px 10px rgba(0,0,0,.3)}
+  .wv-bow .lp.l{left:0; transform:rotate(-22deg)}
+  .wv-bow .lp.r{right:0; transform:rotate(22deg)}
+  .wv-bow .kn{position:absolute; left:50%; top:50%; width:23px; height:23px; margin:-11.5px 0 0 -11.5px; border-radius:50%; background:radial-gradient(circle at 35% 30%, var(--wvr,#e11d48), var(--wvrd,#b91c1c)); box-shadow:0 4px 10px rgba(0,0,0,.35)}
+  .wishview.open .wv-bow{transform:translate(-50%,-190%) scale(.5) rotate(10deg); opacity:0}
+  .wv-paper{
+    position:relative; margin-top:-15px; padding:46px 30px 30px; border-radius:16px; overflow:hidden;
+    background:linear-gradient(180deg,#fffdf4 0%, #fdf6da 55%, #fdf3d0 100%);
+    box-shadow:0 34px 80px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  .wv-paper::after{content:""; position:absolute; inset:10px; border:2px solid rgba(200,137,10,.45); border-radius:10px; pointer-events:none}
+  .wv-roll{transform-origin:top center; transform:scaleY(.08); opacity:0; transition:transform .85s var(--ease-out) .5s, opacity .5s var(--ease-out) .65s}
+  .wishview.open .wv-roll{transform:scaleY(1); opacity:1}
+  .wv-stars{color:#eab308; text-align:center; font-size:17px; letter-spacing:.45em; margin-bottom:14px; text-shadow:0 0 12px rgba(234,179,8,.5)}
+  .wv-text{font-weight:800; font-size:clamp(20px,4.6vw,26px); line-height:1.55; color:#26314b; text-align:center; overflow-wrap:anywhere}
+  .wv-sig{margin-top:16px; text-align:center; font-style:italic; font-weight:700; color:#8a6d1f; font-size:18px}
+  .wv-close{
+    position:absolute; top:12px; right:12px; z-index:6; width:42px; height:42px; border-radius:50%; cursor:pointer;
+    font-size:17px; font-weight:900; color:#241a02; border:1px solid rgba(255,242,196,.9);
+    background:linear-gradient(180deg,#ffedb0, var(--gold) 60%, #dfa412);
+    box-shadow:0 10px 22px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.85);
+    transition:transform .3s var(--ease-out);
+  }
+  [dir="rtl"] .wv-close{right:auto; left:12px}
+  .wv-close:hover{transform:scale(1.1) rotate(90deg)}
+
+  /* ============ Hoş geldin kapısı (Amin) ============ */
+  html.gated{overflow:hidden}
+  .amin-seen #gate{display:none !important}
+  #gate{position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; padding:24px}
+  #gate.bye{opacity:0; pointer-events:none; transition:opacity .45s var(--ease-out)}
+  .gate-bg{position:absolute; inset:0; z-index:1; transition:opacity .6s var(--ease-out);
+    background:
+      radial-gradient(900px 560px at 50% -8%, rgba(38,120,80,.4), transparent 62%),
+      radial-gradient(760px 520px at 88% 108%, rgba(80,54,180,.3), transparent 62%),
+      radial-gradient(700px 480px at 10% 100%, rgba(16,58,118,.5), transparent 60%),
+      linear-gradient(180deg,#060f24 0%, #081a38 55%, #050f22 100%);}
+  #gate.leave .gate-bg{opacity:0}
+  .gate-inner{position:relative; z-index:3; text-align:center; max-width:640px; transition:opacity .45s var(--ease-out); animation:gatein 1.1s var(--ease-out)}
+  #gate.leave .gate-inner{opacity:0}
+  @keyframes gatein{from{opacity:0; transform:translateY(26px)}to{opacity:1; transform:none}}
+  .gate-star{font-size:52px; color:var(--gold); text-shadow:0 0 34px rgba(245,197,66,.75); animation:pulse 2.6s ease-in-out infinite}
+  .gate-text{font-family:"Playfair Display",Georgia,serif; font-size:clamp(24px,5.4vw,38px); line-height:1.52; font-weight:700; color:#fff; margin:24px 0 34px; text-shadow:0 4px 30px rgba(0,0,0,.5)}
+  .gate-text .gold{color:var(--gold-hi)}
+  .gate-btn{font-size:19px; padding:16px 54px}
+  .gate-cover{position:absolute; inset:0; z-index:4; opacity:0; pointer-events:none;
+    background:radial-gradient(circle at 50% 55%, #fdf3dd 0%, #f6e3bd 48%, #eed9ac 100%);
+    transition:opacity .5s var(--ease-out) .5s}
+  #gate.play .gate-cover{opacity:1}
+  #gate.leave .gate-cover{opacity:0; transition:opacity .55s var(--ease-out)}
+  .gate-hands{position:absolute; inset:0; z-index:5; pointer-events:none; overflow:hidden}
+  .hand{position:absolute; bottom:-5%; left:50%; width:min(64vw,440px); opacity:0; will-change:transform,opacity}
+  .hand svg{width:100%; height:auto; display:block; filter:drop-shadow(0 20px 34px rgba(60,35,0,.35))}
+  .hand.l{transform:translate(-128%, 32%) rotate(10deg) scale(.85)}
+  .hand.r{transform:translate(28%, 32%) rotate(10deg) scale(-.85,.85)}
+  #gate.play .hand{opacity:1; transition:transform 1.05s var(--ease-io), opacity .35s var(--ease-out)}
+  #gate.play .hand.l{transform:translate(-97%, 0%) rotate(3deg) scale(1.6)}
+  #gate.play .hand.r{transform:translate(-3%, 0%) rotate(3deg) scale(-1.6,1.6)}
+  #gate.leave .hand{opacity:0; transition:transform .7s var(--ease-io), opacity .5s var(--ease-out)}
+  #gate.leave .hand.l{transform:translate(-195%, 16%) rotate(-16deg) scale(1.25)}
+  #gate.leave .hand.r{transform:translate(95%, 16%) rotate(-16deg) scale(-1.25,1.25)}
+  #gate.leave{pointer-events:none}
 </style>
+<script>
+  /* Kapı: daha önce "Amin" diyen ziyaretçide hiç görünmez, ilk ziyarette kaydırma kilitli */
+  try {
+    if (localStorage.getItem('dilek_amin')) document.documentElement.classList.add('amin-seen');
+    else document.documentElement.classList.add('gated');
+  } catch(e) { document.documentElement.classList.add('gated'); }
+</script>
 </head>
 <body>
+<div id="gate" role="dialog" aria-modal="true" aria-label="Hoş geldin">
+  <div class="gate-bg" aria-hidden="true"></div>
+  <div class="gate-inner">
+    <div class="gate-star" aria-hidden="true">✦</div>
+    <p class="gate-text">Yeni yılın; bol parayla, huzurla ve <span class="gold">neşeyle dolu geçsin.</span> Hep iyi insanlarla karşılaşacağın bir yıl olsun.</p>
+    <button class="btn-gold gate-btn" id="aminBtn" type="button">Amin</button>
+  </div>
+  <div class="gate-cover" aria-hidden="true"></div>
+  <div class="gate-hands" aria-hidden="true">
+    <div class="hand l"><svg viewBox="0 0 240 320" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="skinG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff8ea"/><stop offset=".55" stop-color="#f7e3c0"/><stop offset="1" stop-color="#eecfa1"/>
+        </linearGradient>
+        <linearGradient id="cuffG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#d97706"/>
+        </linearGradient>
+      </defs>
+      <g stroke="#c79a4b" stroke-width="3.5" stroke-linejoin="round">
+        <rect x="80" y="36" width="27" height="106" rx="13.5" fill="url(#skinG)"/>
+        <rect x="111" y="20" width="28" height="124" rx="14" fill="url(#skinG)"/>
+        <rect x="143" y="32" width="27" height="112" rx="13.5" fill="url(#skinG)"/>
+        <rect x="174" y="60" width="24" height="84" rx="12" fill="url(#skinG)"/>
+        <rect x="34" y="140" width="27" height="92" rx="13.5" fill="url(#skinG)" transform="rotate(26 47 186)"/>
+        <rect x="66" y="112" width="138" height="138" rx="50" fill="url(#skinG)"/>
+        <rect x="90" y="238" width="92" height="66" rx="18" fill="url(#skinG)"/>
+      </g>
+      <path d="M96 178 q30 14 62 4 M100 208 q28 12 56 2" stroke="rgba(178,128,58,.4)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <rect x="84" y="272" width="104" height="30" rx="12" fill="url(#cuffG)" stroke="#a87408" stroke-width="2.5"/>
+      <circle cx="136" cy="287" r="5" fill="#fff3c4"/>
+    </svg></div>
+    <div class="hand r"><svg viewBox="0 0 240 320" fill="none" aria-hidden="true">
+      <g stroke="#c79a4b" stroke-width="3.5" stroke-linejoin="round">
+        <rect x="80" y="36" width="27" height="106" rx="13.5" fill="url(#skinG)"/>
+        <rect x="111" y="20" width="28" height="124" rx="14" fill="url(#skinG)"/>
+        <rect x="143" y="32" width="27" height="112" rx="13.5" fill="url(#skinG)"/>
+        <rect x="174" y="60" width="24" height="84" rx="12" fill="url(#skinG)"/>
+        <rect x="34" y="140" width="27" height="92" rx="13.5" fill="url(#skinG)" transform="rotate(26 47 186)"/>
+        <rect x="66" y="112" width="138" height="138" rx="50" fill="url(#skinG)"/>
+        <rect x="90" y="238" width="92" height="66" rx="18" fill="url(#skinG)"/>
+      </g>
+      <path d="M96 178 q30 14 62 4 M100 208 q28 12 56 2" stroke="rgba(178,128,58,.4)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <rect x="84" y="272" width="104" height="30" rx="12" fill="url(#cuffG)" stroke="#a87408" stroke-width="2.5"/>
+      <circle cx="136" cy="287" r="5" fill="#fff3c4"/>
+    </svg></div>
+  </div>
+</div>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="grain" aria-hidden="true"></div>
 <canvas class="snow" id="snow"></canvas>
@@ -335,7 +508,11 @@
     </div>
   </div>
 
+  <svg class="garland" id="garland" viewBox="0 0 1200 84" preserveAspectRatio="none" aria-hidden="true"></svg>
+
   <header class="rv in">
+    <div class="orn o1" aria-hidden="true"><span class="str"></span><span class="cap"></span><span class="ball"></span></div>
+    <div class="orn o2" aria-hidden="true"><span class="str"></span><span class="cap"></span><span class="ball"></span></div>
     <span class="eyebrow">✦ 2027 ✦</span>
     <h1 id="t-title">🎄 Dilek Ağacı</h1>
     <p class="sub" id="t-sub"></p>
@@ -354,6 +531,13 @@
 
   <div class="cta-row rv in d2"><button class="btn-gold" id="createBtn" type="button"></button></div>
 
+  <section class="acc open" id="secTree">
+    <button class="acc-head" type="button" aria-expanded="true">
+      <span class="acc-orn" aria-hidden="true">✦</span>
+      <span class="acc-title" id="accTreeTitle"></span>
+      <span class="acc-chev" aria-hidden="true">▾</span>
+    </button>
+    <div class="acc-body"><div class="acc-inner">
   <section class="glass stage rv">
     <div id="tree"><div id="hint"></div></div>
   </section>
@@ -392,11 +576,45 @@
       <button class="btn-ghost" id="shBtn" type="button"></button>
     </div>
   </div>
+    </div></div>
+  </section>
 
-  <div class="section-head rv">
-    <h2 id="extrasTitle"></h2>
-    <div class="rule"></div>
-  </div>
+  <section class="acc" id="secCards">
+    <button class="acc-head" type="button" aria-expanded="false">
+      <span class="acc-orn" aria-hidden="true">✦</span>
+      <span class="acc-title" id="accCardsTitle"></span>
+      <span class="acc-chev" aria-hidden="true">▾</span>
+    </button>
+    <div class="acc-body"><div class="acc-inner">
+      <section class="glass greet-panel">
+        <p class="psub" id="greetH"></p>
+        <div class="greet-grid">
+          <select class="sel" id="greetCat">
+            <option value="classic"></option>
+            <option value="troll">😜 Troll Temenniler</option>
+          </select>
+          <select class="sel" id="greetTpl"></select>
+          <input type="text" id="greetName" maxlength="30" autocomplete="off">
+          <button class="btn-gold" id="greetBtn" type="button">💌</button>
+        </div>
+      </section>
+      <div class="glass cardbox" id="greetBox">
+        <img id="greetImg" alt="">
+        <div class="row">
+          <button class="btn-gold" id="greetDl" type="button"></button>
+          <button class="btn-ghost" id="greetSh" type="button"></button>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="acc" id="secExtras">
+    <button class="acc-head" type="button" aria-expanded="false">
+      <span class="acc-orn" aria-hidden="true">✦</span>
+      <span class="acc-title" id="accExtrasTitle"></span>
+      <span class="acc-chev" aria-hidden="true">▾</span>
+    </button>
+    <div class="acc-body"><div class="acc-inner">
   <div class="grid">
     <div class="glass xcard rv">
       <div class="ic">🥠</div>
@@ -420,22 +638,18 @@
         <button type="button" data-snow="2"></button>
       </div>
     </div>
-    <div class="glass xcard rv d3">
-      <div class="ic">💌</div>
-      <h3 id="greetT"></h3>
-      <p id="greetH"></p>
-      <select class="sel" id="greetCat">
-        <option value="classic"></option>
-        <option value="troll">😜 Troll Temenniler</option>
-      </select>
-      <select class="sel" id="greetTpl"></select>
-      <input type="text" id="greetName" maxlength="30" autocomplete="off">
-      <button class="btn-gold" id="greetBtn" type="button">💌</button>
-    </div>
   </div>
+    </div></div>
+  </section>
 
+  <section class="acc" id="secAstro">
+    <button class="acc-head" type="button" aria-expanded="false">
+      <span class="acc-orn" aria-hidden="true">✦</span>
+      <span class="acc-title" id="astroTitle"></span>
+      <span class="acc-chev" aria-hidden="true">▾</span>
+    </button>
+    <div class="acc-body"><div class="acc-inner">
   <section class="glass astro rv" id="astroSection">
-    <h2 id="astroTitle"></h2>
     <p class="hintline" id="astroHint"></p>
     <div class="signs" id="signs"></div>
     <div class="outlook" id="outlook">
@@ -446,16 +660,28 @@
     </div>
     <div class="note" id="astroNote"></div>
   </section>
-
-  <div class="glass cardbox" id="greetBox">
-    <img id="greetImg" alt="">
-    <div class="row">
-      <button class="btn-gold" id="greetDl" type="button"></button>
-      <button class="btn-ghost" id="greetSh" type="button"></button>
-    </div>
-  </div>
+    </div></div>
+  </section>
 
   <footer>dilekagaci.xyz 🎄 2027</footer>
+</div>
+
+<div class="wishview" id="wishView" role="dialog" aria-modal="true">
+  <div class="wv-back" id="wvBack"></div>
+  <div class="wv-card">
+    <div class="wv-band" aria-hidden="true">
+      <i class="half l"></i><i class="half r"></i>
+      <span class="wv-bow"><i class="lp l"></i><i class="lp r"></i><b class="kn"></b></span>
+    </div>
+    <div class="wv-paper">
+      <button class="wv-close" id="wvClose" type="button" aria-label="Kapat">✕</button>
+      <div class="wv-roll">
+        <div class="wv-stars" aria-hidden="true">★ ★ ★</div>
+        <div class="wv-text" id="wvText"></div>
+        <div class="wv-sig" id="wvSig"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true">
@@ -667,28 +893,44 @@ ground2.rotation.x = -Math.PI/2; ground2.position.y = .03; treeGroup.add(ground2
   const m = new THREE.PointsMaterial({color:0xffffff, size:.05, transparent:true, opacity:.75, sizeAttenuation:true});
   treeGroup.add(new THREE.Points(g, m));
 })();
-/* Çam katmanları: pürüzlü düz gölgeleme + kar şeritleri */
-const pineCols = [0x0b5c2c, 0x0d6c34, 0x0f7d3c, 0x129a47, 0x16b354, 0x1cc25f];
-function pineTier(r, h, y, ci) {
-  const geo = new THREE.ConeGeometry(r, h, 46, 6);
+/* Ağaç silüeti: yarıçap fonksiyonu (süsler, ışıklar ve not yuvaları bunu kullanır) */
+const tierRadiusAt = y => Math.max(.14, 3.35 * (1 - (y - .35) / 7.05));
+/* Yeni ağaç: kat kat sarkık dallı, tepeleri karlı, el boyaması hissi veren çam.
+   Her kat dalgalı (fırfırlı) kenarlı bir koni; alt kenar aşağı sarkar, köşe renkleri
+   koyu yeşilden canlı yeşile açılır ve dal uçlarında parçalı kar beyazı taşır. */
+const TIERS = [[1.02,3.22,2.35],[2.0,2.84,2.2],[2.92,2.44,2.05],[3.78,2.03,1.9],[4.58,1.62,1.75],[5.3,1.22,1.6],[5.94,.84,1.45],[6.48,.5,1.25]];
+function scallopTier(cy, R, H, idx) {
+  const geo = new THREE.ConeGeometry(R, H, 72, 5);
   const pos = geo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
+  const cDeep = new THREE.Color(0x084c26), cMid = new THREE.Color(0x0f7a38), cTip = new THREE.Color(0x2fbf5f), cSnow = new THREE.Color(0xeaf6ff);
+  const phase = idx * 1.7;
   for (let i = 0; i < pos.count; i++) {
-    const vy = pos.getY(i);
-    if (vy < h / 2 - .01) {
-      const j = () => (Math.random() - .5) * .16;
-      pos.setXYZ(i, pos.getX(i) + j(), vy + j() * .5, pos.getZ(i) + j());
-    }
+    const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
+    const v = (py + H / 2) / H; /* 0 = alt kenar, 1 = tepe */
+    const ang = Math.atan2(pz, px);
+    const wave = Math.sin(ang * 9 + phase) * .5 + Math.sin(ang * 5 - phase) * .3;
+    const edge = Math.pow(1 - v, 2);
+    const rr = 1 + wave * .055 * (1 - v) + (Math.random() - .5) * .02;
+    pos.setXYZ(i, px * rr, py - edge * .34 - Math.max(0, wave) * .07 * (1 - v), pz * rr);
+    const c = cDeep.clone().lerp(cMid, Math.min(1, v * 1.15)).lerp(cTip, Math.max(0, v - .55) * .8);
+    const frost = Math.max(0, (.30 - v) / .30) * (.45 + .55 * (.5 + .5 * Math.sin(ang * 9 + phase + 1.2)));
+    c.lerp(cSnow, Math.min(.8, frost * .8));
+    colors[i*3] = c.r; colors[i*3+1] = c.g; colors[i*3+2] = c.b;
   }
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color: pineCols[ci % pineCols.length], roughness:.92, flatShading:true}));
-  m.position.y = y; treeGroup.add(m);
-  const snow = new THREE.Mesh(new THREE.ConeGeometry(r * .985, h * .34, 46),
-    new THREE.MeshStandardMaterial({color:0xf4f9ff, roughness:.85, flatShading:true, transparent:true, opacity:.78}));
-  snow.position.y = y - h * .31; treeGroup.add(snow);
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({vertexColors:true, roughness:.94, flatShading:true}));
+  m.position.y = cy; treeGroup.add(m);
 }
-[[3.2, 2.5, 1.2], [2.72, 2.3, 2.5], [2.2, 2.15, 3.72], [1.68, 2.0, 4.85], [1.12, 1.8, 5.85], [.58, 1.35, 6.62]].forEach((t, i) => pineTier(t[0], t[1], t[2], i));
-const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.32, .46, 1.2, 20), new THREE.MeshStandardMaterial({color:0x7c4a21, roughness:1}));
-trunk.position.y = .36; treeGroup.add(trunk);
+TIERS.forEach((t, i) => scallopTier(t[0], t[1], t[2], i));
+const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.3, .44, 1.15, 20), new THREE.MeshStandardMaterial({color:0x6e421f, roughness:1}));
+trunk.position.y = .34; treeGroup.add(trunk);
+/* Kırmızı ağaç eteği (altın şeritli) */
+const skirt = new THREE.Mesh(new THREE.CylinderGeometry(.95, 1.5, .42, 36), new THREE.MeshStandardMaterial({color:0xa3122a, roughness:.6}));
+skirt.position.y = .16; treeGroup.add(skirt);
+const skirtTrim = new THREE.Mesh(new THREE.TorusGeometry(1.28, .045, 10, 40), new THREE.MeshStandardMaterial({color:0xf5c542, roughness:.3, metalness:.65}));
+skirtTrim.rotation.x = Math.PI / 2; skirtTrim.position.y = .05; treeGroup.add(skirtTrim);
 /* Yıldız + hale + ışık */
 const starShape = new THREE.Shape();
 for (let i = 0; i < 10; i++) { const a = i * Math.PI/5 - Math.PI/2, r = i % 2 ? .21 : .5;
@@ -710,19 +952,47 @@ halo.scale.set(2.9, 2.9, 1); halo.position.set(0, 7.5, -.25); treeGroup.add(halo
 const starLight = new THREE.PointLight(0xffd98a, 1.1, 9); starLight.position.set(0, 7.5, .6); treeGroup.add(starLight);
 /* Süs topları */
 const ornCols = [0xef4444, 0x3b82f6, 0xf5c542, 0xa855f7, 0xec4899, 0x22d3ee];
-for (let i = 0; i < 54; i++) {
-  const t = Math.random(), y = 1.05 + t * 4.9, rMax = 3.3 * (1 - (y - .5) / 6.9) * .96;
-  const a = Math.random() * Math.PI * 2, r = rMax * (0.8 + Math.random() * .18);
-  const s = new THREE.Mesh(new THREE.SphereGeometry(.115, 18, 18),
-    new THREE.MeshStandardMaterial({color: ornCols[i % 6], roughness:.18, metalness:.72}));
+for (let i = 0; i < 46; i++) {
+  const t = Math.random(), y = 1.05 + t * 4.9;
+  const a = Math.random() * Math.PI * 2, r = tierRadiusAt(y) * (0.88 + Math.random() * .1);
+  const s = new THREE.Mesh(new THREE.SphereGeometry(.125, 18, 18),
+    new THREE.MeshStandardMaterial({color: ornCols[i % 6], roughness:.16, metalness:.75}));
   s.position.set(Math.cos(a)*r, y, Math.sin(a)*r); treeGroup.add(s);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .05, 10),
+    new THREE.MeshStandardMaterial({color:0xf5c542, roughness:.3, metalness:.7}));
+  cap.position.set(Math.cos(a)*r, y + .14, Math.sin(a)*r); treeGroup.add(cap);
+}
+/* Altın boncuk çelengi (sarmal) */
+for (let i = 0; i < 110; i++) {
+  const t = i / 110, y = .9 + t * 5.45, a = t * Math.PI * 12 + .6;
+  const r = tierRadiusAt(y) * 1.0 + .03;
+  const b = new THREE.Mesh(new THREE.SphereGeometry(.048, 10, 10),
+    new THREE.MeshStandardMaterial({color:0xf5c542, roughness:.24, metalness:.85, emissive:0x694d00, emissiveIntensity:.35}));
+  b.position.set(Math.cos(a)*r, y, Math.sin(a)*r); treeGroup.add(b);
+}
+/* Kozalaklar + altın çanlar */
+for (let i = 0; i < 12; i++) {
+  const t = Math.random(), y = 1.2 + t * 4.4;
+  const a = Math.random() * Math.PI * 2, r = tierRadiusAt(y) * .97;
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(.1, .26, 10),
+    new THREE.MeshStandardMaterial({color:0x8a5a28, roughness:.9, flatShading:true}));
+  cone.position.set(Math.cos(a)*r, y - .08, Math.sin(a)*r); cone.rotation.x = Math.PI; treeGroup.add(cone);
+}
+for (let i = 0; i < 10; i++) {
+  const t = Math.random(), y = 1.3 + t * 4.6;
+  const a = Math.random() * Math.PI * 2, r = tierRadiusAt(y) * .98;
+  const bell = new THREE.Mesh(new THREE.ConeGeometry(.11, .16, 14),
+    new THREE.MeshStandardMaterial({color:0xffd93b, roughness:.22, metalness:.85, emissive:0x6b4e00, emissiveIntensity:.3}));
+  bell.position.set(Math.cos(a)*r, y, Math.sin(a)*r); treeGroup.add(bell);
+  const clap = new THREE.Mesh(new THREE.SphereGeometry(.045, 10, 10), bell.material);
+  clap.position.set(Math.cos(a)*r, y - .1, Math.sin(a)*r); treeGroup.add(clap);
 }
 /* Yanıp sönen ışık zinciri (sarmal) */
 const twinkles = [];
 const lightCols = [0xffd93b, 0xff6b6b, 0x7dd3fc, 0xfda4af, 0xbef264];
 for (let i = 0; i < 130; i++) {
   const t = i / 130, y = .95 + t * 5.3, a = t * Math.PI * 11;
-  const rMax = 3.3 * (1 - (y - .5) / 6.9);
+  const rMax = tierRadiusAt(y) * 1.01 + .02;
   const m = new THREE.MeshStandardMaterial({color: lightCols[i % 5], emissive: lightCols[i % 5], emissiveIntensity: 1.8});
   const s = new THREE.Mesh(new THREE.SphereGeometry(.055, 10, 10), m);
   s.position.set(Math.cos(a)*rMax, y, Math.sin(a)*rMax);
@@ -749,47 +1019,77 @@ for (let i = 0; i < 26; i++) {
   rib2.position.copy(box.position); rib2.rotation.y = box.rotation.y; treeGroup.add(rib2);
 });
 
-/* ---------- Kağıt notlar ---------- */
+/* ---------- Kapalı dilek ruloları ---------- */
+/* Dilekler ağaçta KAPALI asılır: kurdeleyle bağlanmış küçük bir kâğıt rulo.
+   Metin ruloda okunmaz; nota dokununca kurdele çözülür ve dilek önde açılır. */
 function noteSprite(text, username, ribbon) {
   const rb = RIBBONS[ribbon] || RIBBONS.red;
-  const c = document.createElement('canvas'); c.width = 640; c.height = 460;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 384;
   const x = c.getContext('2d');
-  x.scale(640/512, 640/512);
-  /* Kurdele ipi + düğüm */
-  x.strokeStyle = rb.css; x.lineWidth = 11; x.lineCap = 'round';
-  x.beginPath(); x.moveTo(256, 2); x.quadraticCurveTo(250, 32, 256, 58); x.stroke();
-  const knot = x.createRadialGradient(248, 60, 3, 256, 67, 17);
-  knot.addColorStop(0, rb.css); knot.addColorStop(1, rb.dark);
-  x.fillStyle = knot; x.beginPath(); x.arc(256, 67, 14, 0, 7); x.fill();
-  /* Kağıt: hafif degrade + yumuşak gölge */
-  x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = 18; x.shadowOffsetY = 8;
-  const pg = x.createLinearGradient(0, 56, 0, 348);
-  pg.addColorStop(0, '#fffdf2'); pg.addColorStop(.55, '#fffbe8'); pg.addColorStop(1, '#fdf3d0');
-  x.fillStyle = pg; x.fillRect(26, 56, 460, 292);
+  /* Asma ipi: üstte birleşir, fiyonga iner */
+  x.strokeStyle = rb.css; x.lineWidth = 7; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(243, 66); x.lineTo(256, 2); x.lineTo(269, 66); x.stroke();
+  /* Rulo gövdesi: silindirik ışık */
+  const bX = 62, bY = 92, bW = 388, bH = 176;
+  x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 16; x.shadowOffsetY = 8;
+  const pg = x.createLinearGradient(0, bY, 0, bY + bH);
+  pg.addColorStop(0, '#fffdf4'); pg.addColorStop(.38, '#fdf6da'); pg.addColorStop(.78, '#f3e3ba'); pg.addColorStop(1, '#e9d5a4');
+  x.fillStyle = pg; x.fillRect(bX, bY, bW, bH);
   x.shadowColor = 'transparent';
-  x.strokeStyle = rb.dark; x.lineWidth = 7; x.strokeRect(26, 56, 460, 292);
-  x.strokeStyle = 'rgba(234,179,8,.75)'; x.lineWidth = 2.5; x.strokeRect(40, 70, 432, 264);
-  x.fillStyle = '#eab308'; x.font = '30px sans-serif';
-  [[46,74],[436,74],[46,308],[436,308]].forEach(([sx2, sy]) => x.fillText('★', sx2, sy + 22));
-  x.fillStyle = rb.css;
-  for (let bx = 84; bx <= 428; bx += 43) { x.beginPath(); x.arc(bx, 88, 7, 0, 7); x.fill(); }
-  x.fillStyle = 'rgba(244,114,182,.65)';
-  for (let bx = 105; bx <= 428; bx += 43) { x.beginPath(); x.arc(bx, 322, 5, 0, 7); x.fill(); }
-  /* Metin: gerçek ölçümle satır kırma (CJK dahil tüm dillerde düzgün) */
-  x.fillStyle = '#1f2937'; x.font = '700 36px Nunito, system-ui, sans-serif'; x.textBaseline = 'top';
-  wrapByMeasure(x, text, 408, 5).forEach((ln, i) => x.fillText(ln, 50, 106 + i * 41));
-  x.fillStyle = '#6b7280'; x.font = 'italic 700 29px Nunito, system-ui, sans-serif'; x.textAlign = 'right';
-  x.fillText('-' + (username || T().anon), 464, 298, 400);
+  /* Üst kenar parlaması + alt gölge çizgisi */
+  x.fillStyle = 'rgba(255,255,255,.65)'; x.fillRect(bX + 4, bY + 7, bW - 8, 9);
+  x.fillStyle = 'rgba(146,110,40,.28)'; x.fillRect(bX + 4, bY + bH - 12, bW - 8, 6);
+  /* Uç kapakları: rulo spiralleri */
+  [[bX + 4], [bX + bW - 4]].forEach(([ex]) => {
+    x.fillStyle = '#f6e7c3';
+    x.beginPath(); x.ellipse(ex, bY + bH / 2, 25, bH / 2 - 3, 0, 0, 7); x.fill();
+    x.strokeStyle = '#d9bd85'; x.lineWidth = 3;
+    x.beginPath(); x.ellipse(ex, bY + bH / 2, 25, bH / 2 - 3, 0, 0, 7); x.stroke();
+    x.strokeStyle = 'rgba(160,120,50,.55)'; x.lineWidth = 3.5;
+    [.66, .4].forEach(f => { x.beginPath(); x.ellipse(ex, bY + bH / 2, 25 * f, (bH / 2 - 3) * f, 0, 0, 7); x.stroke(); });
+    x.fillStyle = '#e9d5a4'; x.beginPath(); x.ellipse(ex, bY + bH / 2, 5, 9, 0, 0, 7); x.fill();
+  });
+  /* Ortada kurdele bandı (altın kenarlı) */
+  const bg2 = x.createLinearGradient(226, 0, 286, 0);
+  bg2.addColorStop(0, rb.dark); bg2.addColorStop(.5, rb.css); bg2.addColorStop(1, rb.dark);
+  x.fillStyle = bg2; x.fillRect(228, bY - 3, 56, bH + 6);
+  x.fillStyle = 'rgba(245,197,66,.9)'; x.fillRect(228, bY - 3, 3, bH + 6); x.fillRect(281, bY - 3, 3, bH + 6);
+  /* Balmumu mühür */
+  const seal = x.createRadialGradient(250, 208, 3, 256, 216, 23);
+  seal.addColorStop(0, rb.css); seal.addColorStop(1, rb.dark);
+  x.fillStyle = seal; x.beginPath(); x.arc(256, 216, 21, 0, 7); x.fill();
+  x.fillStyle = '#ffe9a8'; x.font = '22px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('★', 256, 218);
+  /* Fiyonk (ip + bant birleşimi) */
+  x.fillStyle = rb.css; x.strokeStyle = rb.dark; x.lineWidth = 2.5;
+  [[-1, -26], [1, 26]].forEach(([sgn]) => {
+    x.save(); x.translate(256, 76); x.rotate(sgn * .5);
+    x.beginPath(); x.ellipse(sgn * 24, 0, 25, 14, 0, 0, 7); x.fill(); x.stroke(); x.restore();
+  });
+  const knot = x.createRadialGradient(250, 70, 2, 256, 76, 14);
+  knot.addColorStop(0, rb.css); knot.addColorStop(1, rb.dark);
+  x.fillStyle = knot; x.beginPath(); x.arc(256, 76, 12, 0, 7); x.fill();
+  /* Rumuz etiketi: koyu hap + altın yazı */
+  const label = '-' + String(username || T().anon).slice(0, 16);
+  x.font = '700 26px Nunito, system-ui, sans-serif';
+  const tw = Math.min(430, x.measureText(label).width + 34);
+  x.fillStyle = 'rgba(4,11,26,.62)';
+  x.beginPath();
+  if (x.roundRect) x.roundRect(256 - tw / 2, 292, tw, 44, 16); else x.rect(256 - tw / 2, 292, tw, 44);
+  x.fill();
+  x.strokeStyle = 'rgba(245,197,66,.65)'; x.lineWidth = 2; x.stroke();
+  x.fillStyle = '#ffe9a8'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(label, 256, 315, tw - 16);
   x.textAlign = 'left'; x.textBaseline = 'alphabetic';
   const tex = new THREE.CanvasTexture(c); tex.anisotropy = 8;
   if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent:true}));
-  sp.scale.set(1.5, 1.08, 1); return sp;
+  sp.scale.set(1.06, .8, 1); return sp;
 }
 const notesGroup = new THREE.Group(); treeGroup.add(notesGroup);
 function slotPos(s) {
-  const rMax = 3.3 * (1 - (s.y - .5) / 6.9) * 1.06;
-  return new THREE.Vector3(Math.cos(s.ang) * rMax, s.y, Math.sin(s.ang) * rMax);
+  const r = tierRadiusAt(s.y) * 1.02;
+  return new THREE.Vector3(Math.cos(s.ang) * r, s.y, Math.sin(s.ang) * r);
 }
 const flyAnims = [];
 clearNotes = function(){
@@ -803,11 +1103,15 @@ clearNotes = function(){
 };
 placeNote = function(w, slot, animate) {
   const sp = noteSprite(w.wish_text, w.username, w.ribbon_color);
-  const to = slotPos(slot);
+  sp.userData.wish = w;
+  const anchor = slotPos(slot);
+  const to = anchor.clone(); to.y -= .38; /* rulo, ipinden dalın altına sarkar */
+  sp.userData.basePos = to.clone();
+  sp.userData.phase = Math.random() * 6.28;
   occupied.add(slotKey(slot));
   if (animate) {
     const from = new THREE.Vector3(0, .1, 4.8);
-    sp.position.copy(from); sp.scale.set(.45, .32, 1);
+    sp.position.copy(from); sp.scale.set(.34, .26, 1);
     notesGroup.add(sp);
     flyAnims.push({sp, from, to, t: 0, sway: Math.random() * 6.28});
   } else {
@@ -819,9 +1123,20 @@ let dragging = false, lastX = 0, vel = .0032, downAt = null;
 holder.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; downAt = {x:e.clientX, y:e.clientY}; try{ holder.setPointerCapture(e.pointerId); }catch(err){} });
 holder.addEventListener('pointermove', e => { if (!dragging) return; const dx = e.clientX - lastX; lastX = e.clientX; treeGroup.rotation.y += dx * .012; vel = dx * .012; });
 holder.addEventListener('pointercancel', () => { dragging = false; downAt = null; });
+/* Nota dokunma: ışınla notu bul; boş dala dokunma asma noktasını seçer */
+const noteRay = new THREE.Raycaster();
+function pickNote(e) {
+  const r = holder.getBoundingClientRect();
+  noteRay.setFromCamera({x: ((e.clientX - r.left) / r.width) * 2 - 1, y: -((e.clientY - r.top) / r.height) * 2 + 1}, camera);
+  noteRay.camera = camera;
+  const hits = noteRay.intersectObjects(notesGroup.children, false);
+  return hits.length ? hits[0].object : null;
+}
 holder.addEventListener('pointerup', e => {
   dragging = false;
   if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6) {
+    const hit = pickNote(e);
+    if (hit && hit.userData.wish) { openWishView(hit.userData.wish); downAt = null; return; }
     const r = holder.getBoundingClientRect();
     hangPos = {x: (e.clientX - r.left) / r.width * 100, y: 100 - (e.clientY - r.top) / r.height * 100};
     holder.classList.remove('flash'); void holder.offsetWidth; holder.classList.add('flash');
@@ -855,9 +1170,16 @@ new IntersectionObserver(es => es.forEach(e => { treeVisible = e.isIntersecting;
     a.sp.position.x += Math.sin(tt * 3 + a.sway) * .12 * (1 - t);
     const back = t > .82 ? 1 + Math.sin((t - .82) / .18 * Math.PI) * .06 : 1;
     const sc3 = (.3 + e * .7) * back;
-    a.sp.scale.set(1.5 * sc3, 1.08 * sc3, 1);
-    if (t >= 1) { a.sp.position.copy(a.to); a.sp.scale.set(1.5, 1.08, 1); flyAnims.splice(i, 1); }
+    a.sp.scale.set(1.06 * sc3, .8 * sc3, 1);
+    if (t >= 1) { a.sp.position.copy(a.to); a.sp.scale.set(1.06, .8, 1); flyAnims.splice(i, 1); }
   }
+  /* Asılı ruloların nazik salınımı */
+  notesGroup.children.forEach(sp => {
+    if (sp.userData.basePos && !flyAnims.some(a => a.sp === sp)) {
+      sp.position.x = sp.userData.basePos.x + Math.sin(tt * .9 + sp.userData.phase) * .035;
+      sp.position.y = sp.userData.basePos.y + Math.sin(tt * .7 + sp.userData.phase * 1.7) * .022;
+    }
+  });
   camera.position.x += (parX - camera.position.x) * .03;
   camera.position.y += (3.5 - parY - camera.position.y) * .03;
   camera.lookAt(0, 2.75, 0);
@@ -956,13 +1278,20 @@ $('shareThreads').addEventListener('click', () => {
 /* Kart çizim yardımcıları */
 function drawMiniTree(x, cx, topY) {
   x.fillStyle = '#7c4a21'; x.fillRect(cx - 20, topY + 218, 40, 52);
-  [[cx-110, topY+250, 220],[cx-78, topY+182, 168],[cx-54, topY+118, 116]].forEach(([tx, ty, tw]) => {
-    const g = x.createLinearGradient(0, ty - 84, 0, ty + 44);
-    g.addColorStop(0, '#22c55e'); g.addColorStop(1, '#15803d');
-    x.fillStyle = g; x.beginPath(); x.moveTo(cx, ty - 84); x.lineTo(tx, ty + 44); x.lineTo(tx + tw, ty + 44); x.closePath(); x.fill();
+  x.fillStyle = '#a3122a'; x.beginPath(); x.moveTo(cx - 52, topY + 272); x.lineTo(cx + 52, topY + 272); x.lineTo(cx + 30, topY + 232); x.lineTo(cx - 30, topY + 232); x.closePath(); x.fill();
+  /* Fırfırlı katlar: alt kenarı dalgalı, kar benekli */
+  [[236, 252], [188, 198], [140, 146], [94, 96]].forEach(([tw, ty]) => {
+    const g = x.createLinearGradient(0, topY + ty - 96, 0, topY + ty + 12);
+    g.addColorStop(0, '#22b85c'); g.addColorStop(1, '#0d6e33');
+    x.fillStyle = g; x.beginPath();
+    x.moveTo(cx, topY + ty - 96);
+    x.lineTo(cx - tw / 2, topY + ty - 8);
+    const bumps = 7, bw = tw / bumps;
+    for (let b = 0; b < bumps; b++) x.quadraticCurveTo(cx - tw / 2 + bw * (b + .5), topY + ty + 13, cx - tw / 2 + bw * (b + 1), topY + ty - 8);
+    x.lineTo(cx, topY + ty - 96); x.closePath(); x.fill();
+    x.fillStyle = 'rgba(255,255,255,.85)';
+    for (let b = 0; b < bumps; b++) { x.beginPath(); x.arc(cx - tw / 2 + bw * (b + .5), topY + ty + 5, 4.5, 0, 7); x.fill(); }
   });
-  x.fillStyle = 'rgba(255,255,255,.85)';
-  [[cx-70, topY+238],[cx+64, topY+226],[cx-14, topY+170],[cx+30, topY+106]].forEach(([sx3, sy3]) => { x.beginPath(); x.arc(sx3, sy3, 7, 0, 7); x.fill(); });
   x.save(); x.shadowColor = 'rgba(250,204,21,.8)'; x.shadowBlur = 26;
   x.fillStyle = '#facc15'; x.font = '64px sans-serif'; x.textAlign = 'center'; x.fillText('★', cx, topY + 58); x.restore();
   [[cx-54, topY+222],[cx+54, topY+212],[cx, topY+146],[cx-32, topY+82],[cx+40, topY+90]].forEach(([bx, by], i) => {
@@ -996,7 +1325,8 @@ function showCard(blob, boxId, imgId) {
   const url = URL.createObjectURL(blob);
   $(imgId).src = url;
   const box = $(boxId); box.classList.add('show');
-  box.scrollIntoView({behavior:'smooth', block:'center'});
+  ensureSectionOpen(box);
+  setTimeout(() => box.scrollIntoView({behavior:'smooth', block:'center'}), 160);
   return url;
 }
 function downloadBlob(blob, name) {
@@ -1058,7 +1388,7 @@ function openModal(icon, label, text, sig) {
 function closeModal(){ $('modal').classList.remove('show'); }
 $('modalClose').addEventListener('click', closeModal);
 $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
-addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeWishView(); } });
 
 /* ================= Ekstra: Şans Kurabiyesi ================= */
 let lastFortune = -1;
@@ -1244,11 +1574,12 @@ function applyLang() {
   document.documentElement.lang = LANG;
   document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
   $('t-title').textContent = t.title;
+  $('accTreeTitle').textContent = t.title;
   $('panelTitle').textContent = t.hang;
   $('panelSub').textContent = t.sub;
   $('createBtn').textContent = t.create;
   $('t-sub').textContent = t.sub;
-  $('hint').textContent = t.hint;
+  $('hint').textContent = t.hint + ' • ' + (t.openNote || window.I18N.tr.openNote || '');
   $('cdLabel').textContent = t.cdLabel;
   $('uD').textContent = t.units[0]; $('uH').textContent = t.units[1]; $('uM').textContent = t.units[2]; $('uS').textContent = t.units[3];
   $('lblUser').textContent = t.user;
@@ -1263,13 +1594,13 @@ function applyLang() {
   $('shareCard').textContent = t.shareCard;
   $('dlBtn').textContent = t.dl;
   $('shBtn').textContent = t.sh;
-  $('extrasTitle').textContent = t.extras;
+  $('accExtrasTitle').textContent = t.extras;
   $('fortuneT').textContent = t.fortune; $('fortuneH').textContent = t.fortuneHint; $('fortuneBtn').textContent = t.fortune;
   $('randomT').textContent = t.random; $('randomH').textContent = t.randomHint; $('randomBtn').textContent = t.random;
   $('snowT').textContent = t.snow; $('snowH').textContent = t.snowOff + ' · ' + t.snowLight + ' · ' + t.snowHeavy;
   const segBtns = document.querySelectorAll('#snowSeg button');
   segBtns[0].textContent = t.snowOff; segBtns[1].textContent = t.snowLight; segBtns[2].textContent = t.snowHeavy;
-  $('greetT').textContent = t.greet; $('greetH').textContent = t.greetHint;
+  $('accCardsTitle').textContent = t.greet; $('greetH').textContent = t.greetHint;
   $('greetCat').options[0].textContent = t.greet;
   $('greetName').placeholder = t.greetName;
   $('greetBtn').textContent = t.greetMake;
@@ -1285,9 +1616,108 @@ function applyLang() {
 }
 langSel.addEventListener('change', () => { LANG = langSel.value; localStorage.setItem('dilek_lang', LANG); shownCount = 0; applyLang(); load(); });
 $('createBtn').addEventListener('click', () => {
-  $('wishPanel').scrollIntoView({behavior:'smooth', block:'center'});
-  setTimeout(() => $('wish').focus({preventScroll:true}), 500);
+  openAcc($('secTree'));
+  setTimeout(() => {
+    $('wishPanel').scrollIntoView({behavior:'smooth', block:'center'});
+    setTimeout(() => $('wish').focus({preventScroll:true}), 450);
+  }, 120);
 });
+
+/* ================= Bölümler (akordiyon) ================= */
+function setAcc(sec, open) {
+  if (!sec) return;
+  sec.classList.toggle('open', open);
+  const head = sec.querySelector('.acc-head');
+  if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open && sec.id === 'secTree') setTimeout(() => window.dispatchEvent(new Event('resize')), 400);
+}
+function openAcc(sec) {
+  document.querySelectorAll('.acc.open').forEach(s => { if (s !== sec) setAcc(s, false); });
+  setAcc(sec, true);
+}
+function ensureSectionOpen(el) {
+  const s = el && el.closest ? el.closest('.acc') : null;
+  if (s && !s.classList.contains('open')) openAcc(s);
+}
+document.querySelectorAll('.acc-head').forEach(h => h.addEventListener('click', () => {
+  const sec = h.closest('.acc');
+  if (sec.classList.contains('open')) setAcc(sec, false); else openAcc(sec);
+}));
+
+/* ================= Işık çelengi (ampuller) ================= */
+(function garland(){
+  const svg = $('garland'); if (!svg) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const cols = ['#ffd93b','#ff6b6b','#7dd3fc','#fda4af','#bef264','#f5c542'];
+  [[-40, 8, 620, 98, 1240, 4], [-40, 2, 620, 76, 1240, -2]].forEach(([x1, y1, cx, cy, x2, y2], si) => {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`);
+    svg.appendChild(p);
+    for (let i = 1; i < 16; i++) {
+      const t = i / 16, mt = 1 - t;
+      const bx = mt*mt*x1 + 2*mt*t*cx + t*t*x2, by = mt*mt*y1 + 2*mt*t*cy + t*t*y2;
+      const drop = document.createElementNS(NS, 'line');
+      drop.setAttribute('x1', bx); drop.setAttribute('y1', by); drop.setAttribute('x2', bx); drop.setAttribute('y2', by + 5);
+      drop.setAttribute('stroke', 'rgba(245,197,66,.5)'); drop.setAttribute('stroke-width', '1.6');
+      svg.appendChild(drop);
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', bx); c.setAttribute('cy', by + 9); c.setAttribute('r', 5.4);
+      const col = cols[(i + si * 3) % cols.length];
+      c.setAttribute('fill', col); c.setAttribute('class', 'bulb');
+      c.style.color = col; c.style.animationDelay = ((i * .37 + si * .8) % 2.8) + 's';
+      svg.appendChild(c);
+    }
+  });
+})();
+
+/* ================= Açılan dilek görünümü ================= */
+function openWishView(w) {
+  if (!w) return;
+  const rb = RIBBONS[w.ribbon_color] || RIBBONS.red;
+  const wv = $('wishView');
+  wv.style.setProperty('--wvr', rb.css);
+  wv.style.setProperty('--wvrd', rb.dark);
+  $('wvText').textContent = w.wish_text;
+  $('wvSig').textContent = '-' + (w.username || T().anon);
+  wv.classList.remove('open');
+  wv.classList.add('show');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => wv.classList.add('open'), 90);
+}
+function closeWishView() {
+  const wv = $('wishView');
+  if (!wv || !wv.classList.contains('show')) return;
+  wv.classList.remove('open');
+  setTimeout(() => { wv.classList.remove('show'); document.body.style.overflow = ''; }, 320);
+}
+$('wvClose').addEventListener('click', closeWishView);
+$('wvBack').addEventListener('click', closeWishView);
+
+/* ================= Hoş geldin kapısı (Amin) ================= */
+(function gateInit(){
+  const gate = $('gate');
+  if (!gate) return;
+  if (document.documentElement.classList.contains('amin-seen')) { gate.remove(); return; }
+  $('aminBtn').addEventListener('click', () => {
+    try { localStorage.setItem('dilek_amin', '1'); } catch(e){}
+    $('aminBtn').disabled = true;
+    const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      document.documentElement.classList.remove('gated');
+      gate.classList.add('bye');
+      setTimeout(() => gate.remove(), 480);
+      return;
+    }
+    gate.classList.add('play');           /* avuçlar ekrana kapanır */
+    setTimeout(() => {
+      gate.classList.add('leave');        /* eller açılır, site görünür */
+      document.documentElement.classList.remove('gated');
+    }, 1500);
+    setTimeout(() => gate.classList.add('bye'), 2080);
+    setTimeout(() => gate.remove(), 2520);
+  });
+})();
+
 applyLang();
 applySnowSeg();
 tick();
