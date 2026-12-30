@@ -424,6 +424,10 @@
       <div class="ic">💌</div>
       <h3 id="greetT"></h3>
       <p id="greetH"></p>
+      <select class="sel" id="greetCat">
+        <option value="classic"></option>
+        <option value="troll">😜 Troll Temenniler</option>
+      </select>
       <select class="sel" id="greetTpl"></select>
       <input type="text" id="greetName" maxlength="30" autocomplete="off">
       <button class="btn-gold" id="greetBtn" type="button">💌</button>
@@ -1074,14 +1078,69 @@ $('randomBtn').addEventListener('click', () => {
 
 /* ================= Ekstra: Yeni Yıl Kartı ================= */
 let greetBlob = null;
+/* Troll Temenniler — yalnızca Türkçe (bilerek çevrilmez) */
+const TROLL_TPLS = [
+  "Yeni yılda doğa yürüyüşünde çalıların arasından fırlayan bir yılanla burun buruna gelip heykel gibi donakalmazsın umarım.",
+  "Yeni yılda safariye gidip de aslanın öğle yemeği menüsüne adın yazılmaz, uzaktan fotoğrafını çekip sağ salim dönersin umarım.",
+  "Yeni yılda denizde keyifle yüzerken yanında bir anda köpekbalığı yüzgeci belirip filmin kötü sahnesindeymiş gibi kaçmak zorunda kalmazsın umarım.",
+  "Yeni yılda ormanda ayıyla göz göze geldiğinde ikiniz de \"görmedim sayalım\" deyip sakince yollarınıza devam edersiniz umarım.",
+  "Yeni yılda piknikte tam sandviçini ısıracakken arı gelip senin payını da kendi payı sanıp üstüne konmaz umarım.",
+  "Yeni yılda arabanı yıkatıp gururla gezerken güvercin tepeden tam kaputun ortasını nişan alıp bırakmaz umarım.",
+  "Yeni yılda telefonun şarjı yüzde birdeyken önemli aramayı da mesajı da haritayı da yarı yolda bırakmadan günü çıkarır umarım.",
+  "Yeni yılda Wi-Fi, filmde katilin kim olduğunun açıklanacağı sahneden üç saniye önce kopup seni bütün gece merakta bırakmaz umarım.",
+  "Yeni yılda telefonunu tuvalete düşürüp sonra pirinç kavanozuna gömmek zorunda kalacağın o klasik sahneyi yaşamazsın umarım.",
+  "Yeni yılda telefonun elinden kayıp ekran üstü düşmez, kaldırdığında da örümcek ağı gibi çatlamış bir ekranla göz göze gelmezsin umarım.",
+  "Yeni yılda şarj aletin gizemli şekilde yine ortadan kaybolup aylar sonra evin en alakasız çekmecesinde bulunmaz umarım.",
+  "Yeni yılda telefon güncellemesi, tam birine bir şey gösterecekken başlayıp seni on dakika ekrana baka baka bekletmez umarım.",
+  "Yeni yılda galerindeki en utanç verici fotoğrafı yanlışlıkla hikâyende paylaşıp bütün takipçilerine rezil olmazsın umarım.",
+  "Yeni yılda çamaşır makinesi çorabının tekini yine yutmaz, çiftler boşanmadan birlikte yaşar umarım.",
+  "Yeni yılda gece yarısı su içmeye kalkıp ıslak zemine çorapla basıp o buz gibi şoku iliklerine kadar hissetmezsin umarım.",
+  "Yeni yılda en sevdiğin beyaz tişörtünü giydiğin gün salçalı makarna yiyip ilk lokmada göğsüne kocaman bir leke kondurmazsın umarım.",
+  "Yeni yılda kahven, tam ilk yudumu alıp \"oh be\" diyecekken masaya, klavyene ve üstüne aynı anda dökülmez umarım.",
+  "Yeni yılda çay bardağını devirip masayı göle çevirmez, peçete ararken telaşla ikinci bardağı da devirmezsin umarım.",
+  "Yeni yılda klavyen kahve, çay ve kırıntı karışımına maruz kalıp kendi kendine garip harfler basmaya başlamaz umarım.",
+  "Yeni yılda kedin, tam en önemli mailini yazarken klavyenin üstüne yatıp \"asdfghj\" diye imzanı atmaz umarım.",
+  "Yeni yılda şemsiyen, yağmurun en şiddetli anında rüzgârla ters dönüp seni sırılsıklam ve şemsiyesiz ortada bırakmaz umarım.",
+  "Yeni yılda yeni ayakkabın ilk yağmurda su alıp çoraplarını göle çevirmez, bütün gün vıcık vıcık yürümek zorunda kalmazsın umarım.",
+  "Yeni yılda ayakkabı bağcığın tam kalabalığın ortasında koşarken çözülüp seni herkesin önünde kapaklandırmaz umarım.",
+  "Yeni yılda otobüsü bir dakika farkla kaçırıp arkasından koşarken şoförle göz göze gelip onun yine de durmadığını görmezsin umarım.",
+  "Yeni yılda asansör, içinde sen varken iki kat arasında kalıp ışıkların yanıp söndüğü o korku filmi sahnesini yaşatmaz umarım.",
+  "Yeni yılda kargocu, sen bütün gün evde beklemişken kapıya \"geldik, evde yoktunuz\" notu bırakıp gitmez umarım.",
+  "Yeni yılda komşunun matkabı pazar sabahı saat sekizde duvarı delmeye başlayıp seni yataktan zıplatmaz umarım.",
+  "Yeni yılda sivrisinek, tam uykuya dalacakken kulağının dibinde vızıldayıp seni bütün gece elinde terlikle avcı gibi bekletmez umarım.",
+  "Yeni yılda gece karanlıkta su içmeye giderken küçük parmağını sehpanın köşesine çarpıp sessizce içinden çığlık atmazsın umarım.",
+  "Yeni yılda buzdolabında üç gündür bekleyen yemek, kapağı açtığında intikam almaya kalkıp bütün mutfağı kokutmaz umarım.",
+  "Yeni yılda yemeğe attığın tuz elinden kaçıp yemeği deniz suyuna çevirmez, misafirler de kibarlıktan \"çok güzel olmuş\" demek zorunda kalmaz umarım.",
+  "Yeni yılda pizzanın bütün peyniri ve malzemesi, ilk dilimi kaldırdığında kayıp diğer dilimlerin üstüne yığılmaz umarım.",
+  "Yeni yılda büyük hevesle açtığın cips paketi yarıdan fazlası hava çıkıp seni derin bir hayal kırıklığına uğratmaz umarım.",
+  "Yeni yılda arkadaşlarla yemeğe çıkınca hesap, herkes bir anda telefona gömülünce yine sessizce sana kalmaz umarım.",
+  "Yeni yılda patronun cuma günü saat beş elli beşte \"şuna da bir bakıver\" diye iş verip bütün hafta sonunu zehir etmez umarım.",
+  "Yeni yılda \"Beş dakikaya oradayım\" diyen arkadaşın bir saat sonra hâlâ \"yoldayım\" yazıp seni kapıda bekletmez umarım.",
+  "Yeni yılda eski sevgilin aylar sonra durup dururken gece yarısı \"uyudun mu\" yazıp bütün düzenini bozmaz umarım.",
+  "Yeni yılda \"ben demiştim\" demeyi seven arkadaşın bu sefer haklı çıkıp bunu bir yıl boyunca başına kakmaz umarım.",
+  "Yeni yılda dişin, tam tatilin ilk gününde ve bütün dişçiler kapalıyken ağrımaya başlayıp tatilini zehir etmez umarım.",
+  "Yeni yılda araban, tam en önemli işinin olduğu sabah çalışmamaya karar verip seni yarı yolda bırakmaz umarım.",
+  "Yeni yılda ev sahibin kiraya zam yapma fikrini aklından bile geçirmez, sözleşmeniz el sıkışarak aynen yenilenir umarım.",
+  "Yeni yılda internet faturası her ay gizlice zamlanıp sana \"bu niye bu kadar geldi\" dedirtmez umarım.",
+  "Yeni yılda saçın, tam fotoğraf çekileceği gün isyan çıkarıp her teli ayrı yöne dikilmez umarım.",
+  "Yeni yılda önemli toplantıya dişinde kocaman bir maydanoz parçasıyla girip herkesin sana garip garip bakmasına sebep olmazsın umarım.",
+  "Yeni yılda balkona astığın çamaşırlar, sen dışarıdayken bastıran yağmurda sırılsıklam olup ikinci kez yıkanmak zorunda kalmaz umarım.",
+  "Yeni yılda bir yıldır heyecanla takip ettiğin dizinin finali, bütün teorilerini çöpe atacak kadar berbat bitip seni pişman etmez umarım.",
+  "Yeni yılda piyango biletindeki numaralar yine tek rakamla kaçıp sana \"bir daha almayacağım\" tövbesi ettirmez umarım.",
+  "Yeni yılda tam 00.00'a on saniye kala koltukta uyuyakalıp yeni yıla horultuyla girmezsin umarım.",
+  "Yeni yılda bütün dönem çalışmadığın konular sınavda teker teker karşına çıkıp sana \"keşke çalışsaydım\" dedirtmez umarım.",
+  "Yeni yılda market kuyruğunda önündeki kişi, kasiyer toplamı söyledikten sonra çantasının dibinde bozuk para aramaya başlayıp seni on dakika bekletmez umarım."
+];
+function greetList(){ return $('greetCat').value === 'troll' ? TROLL_TPLS : T().greetTpls; }
 function fillGreetTpls(){
   const sel = $('greetTpl'); sel.innerHTML = '';
-  T().greetTpls.forEach((tpl, i) => {
+  greetList().forEach((tpl, i) => {
     const o = document.createElement('option'); o.value = i; o.textContent = tpl; sel.appendChild(o);
   });
 }
+$('greetCat').addEventListener('change', fillGreetTpls);
 $('greetBtn').addEventListener('click', () => {
-  const tpl = T().greetTpls[+$('greetTpl').value || 0];
+  const tpl = greetList()[+$('greetTpl').value || 0];
   const name = $('greetName').value.trim();
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
   const x = c.getContext('2d');
@@ -1091,8 +1150,14 @@ $('greetBtn').addEventListener('click', () => {
   x.save(); x.shadowColor = 'rgba(250,204,21,.55)'; x.shadowBlur = 30;
   x.fillStyle = '#fde68a'; x.font = '800 96px "Playfair Display", Georgia, serif';
   x.fillText('2027', 540, 430); x.restore();
-  x.fillStyle = '#ffffff'; x.font = '600 47px Nunito, system-ui, sans-serif';
-  wrapLines(x, tpl, 26, 5).forEach((ln, i) => x.fillText(ln, 540, 590 + i * 62));
+  x.fillStyle = '#ffffff';
+  if (tpl.length > 110) { /* Uzun metinler (örn. Troll Temenniler) karta tam sığsın */
+    x.font = '600 39px Nunito, system-ui, sans-serif';
+    wrapLines(x, tpl, 33, 8).forEach((ln, i) => x.fillText(ln, 540, 566 + i * 52));
+  } else {
+    x.font = '600 47px Nunito, system-ui, sans-serif';
+    wrapLines(x, tpl, 26, 5).forEach((ln, i) => x.fillText(ln, 540, 590 + i * 62));
+  }
   if (name) {
     x.fillStyle = '#fde68a'; x.font = 'italic 700 44px Nunito, system-ui, sans-serif';
     x.fillText('— ' + name, 540, 1010);
@@ -1205,6 +1270,7 @@ function applyLang() {
   const segBtns = document.querySelectorAll('#snowSeg button');
   segBtns[0].textContent = t.snowOff; segBtns[1].textContent = t.snowLight; segBtns[2].textContent = t.snowHeavy;
   $('greetT').textContent = t.greet; $('greetH').textContent = t.greetHint;
+  $('greetCat').options[0].textContent = t.greet;
   $('greetName').placeholder = t.greetName;
   $('greetBtn').textContent = t.greetMake;
   $('greetDl').textContent = t.dl; $('greetSh').textContent = t.sh;
